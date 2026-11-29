@@ -508,6 +508,21 @@ app.addEventListener('keydown', e => {
   if (e.target.id === 'yr') actions.guess();
 });
 
+/* ---------- Mise à jour automatique ----------
+   publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
+   dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
+const BUILD = '530010166F30';
+async function checkUpdate() {
+  if (BUILD === 'dev') return;
+  try {
+    const r = await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const BUILD = '530010166F30']*)'/);
+    if (m && m[1] !== BUILD && !location.search.includes(m[1])) location.replace(location.pathname + '?v=' + m[1]);
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !G) checkUpdate(); });
+checkUpdate();
+
 render();
 </script>
 </body>
