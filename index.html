@@ -58,7 +58,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const STYLES = [["Rock","rock hits"],["Pop","pop hits"],["Hip-hop / Rap","hip hop rap hits"],["Électro","electro dance hits"],["Disco / Funk","disco funk"],["R&B / Soul","rnb soul hits"],["Reggae","reggae hits"],["Metal","metal classics"],["Jazz","jazz classics"],["Variété","variété chanson"]];
-const LANGS  = [["Français","français"],["Anglais","anglais"],["Espagnol","latino español"],["Italien","italiano"],["Allemand","deutsch"]];
+// 3e valeur : préfixes pays du code ISRC (pays du producteur), utilisés pour filtrer la langue
+const LANGS  = [
+  ["Français","chanson française",["FR","BE","CH","LU","MC","CA"]],
+  ["Anglais","anglais",["GB","US","QM","QZ","QT","CA","AU","IE","NZ"]],
+  ["Espagnol","latino español",["ES","MX","AR","CO","CL","PE","VE","PR","UY","EC","DO","CU"]],
+  ["Italien","italiano",["IT","SM"]],
+  ["Allemand","deutsch",["DE","AT","CH"]]
+];
 const DECADES = [["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
 
 let S = { rounds: 5, dur: 20, style: null, lang: null, dec: null, custom: '' };
@@ -158,6 +165,7 @@ async function drawTrack() {
     try {
       const d = await dz('/track/' + t.id);
       if (!d.preview || !d.release_date) continue;
+      if (S.lang != null && !LANGS[S.lang][2].includes((d.isrc || '').slice(0, 2).toUpperCase())) continue;
       let year = await origYear(d);
       if (!year) {
         if (COMPIL.test((d.album && d.album.title) || '')) continue; // année de compilation : on écarte
@@ -299,6 +307,8 @@ function renderEnd() {
   <h1>🏆 Fin de partie</h1>
   <p class="sub">Bravo ${esc(r[0].name)} !</p>
   <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${p.score > 1 ? 's' : ''}</b></div>`).join('')}</div>
+  <h2>Les morceaux joués</h2>
+  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}</span><span style="white-space:nowrap">${esc(l.name)} ${l.ok ? '✅' : '❌'}</span></div>`).join('')}
   <button class="big" data-a="start">🔁 Rejouer (mêmes réglages)</button>
   <button class="big ghost" data-a="quit" style="margin-top:8px">Retour au menu</button>`;
 }
@@ -312,7 +322,7 @@ async function start() {
     pool = await buildPool();
     if (pool.length < 20) throw new Error('Trop peu de titres trouvés : change de catégorie');
     const pl = players.map(n => ({ name: n, score: 0, timeline: [] }));
-    G = { phase: 'loading', msg: 'Distribution des cartes de départ…', players: pl, turn: 0, total: S.rounds * pl.length, next: null };
+    G = { phase: 'loading', msg: 'Distribution des cartes de départ…', players: pl, turn: 0, total: S.rounds * pl.length, next: null, log: [] };
     render();
     for (const p of pl) { const t = await drawTrack(); p.timeline.push({ year: t.year, title: t.title, artist: t.artist }); }
     G.phase = 'turn'; render();
@@ -359,6 +369,7 @@ const actions = {
   next: () => {
     const p = cp();
     p.score += (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0);
+    G.log.push({ name: p.name, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok });
     G.turn++; stopAudio();
     G.phase = G.turn >= G.total ? 'end' : 'turn'; render();
   },
