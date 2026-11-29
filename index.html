@@ -131,6 +131,25 @@ async function buildPool() {
   return shuffle([...tracks.values()]);
 }
 
+// Année de première sortie via MusicBrainz (code ISRC). Deezer donne souvent l'année d'une compilation.
+let mbLast = 0;
+async function origYear(d) {
+  if (!d.isrc) return null;
+  try {
+    const wait = mbLast + 1100 - Date.now();
+    mbLast = Date.now() + Math.max(0, wait);
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('https://musicbrainz.org/ws/2/recording?query=isrc:' + encodeURIComponent(d.isrc) + '&fmt=json&limit=10', { signal: ctl.signal });
+    clearTimeout(to);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const ys = (j.recordings || []).map(x => +String(x['first-release-date'] || '').slice(0, 4)).filter(y => y >= 1900);
+    return ys.length ? Math.min(...ys) : null;
+  } catch (e) { return null; }
+}
+const COMPIL = /hits|now that|compilation|best of|ann[ée]es|collection|tubes|greatest|anthology|\b(19|20)\d\d\b|mix|party|top \d|essential|classics|gold/i;
+
 // Tire un titre, récupère l'année + un lien d'écoute frais (les liens expirent)
 async function drawTrack() {
   const dec = S.dec != null ? DECADES[S.dec][1] : null;
@@ -139,7 +158,11 @@ async function drawTrack() {
     try {
       const d = await dz('/track/' + t.id);
       if (!d.preview || !d.release_date) continue;
-      const year = +d.release_date.slice(0, 4);
+      let year = await origYear(d);
+      if (!year) {
+        if (COMPIL.test((d.album && d.album.title) || '')) continue; // année de compilation : on écarte
+        year = +d.release_date.slice(0, 4);
+      }
       if (!year || year < 1900) continue;
       if (dec != null && (year < dec || year >= dec + 10)) continue;
       const key = (d.title_short || d.title).toLowerCase() + '|' + d.artist.name.toLowerCase();
