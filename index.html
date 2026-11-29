@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hitster maison</title>
+<title>Quiz musical</title>
 <style>
 :root{--bg:#0f0f17;--card:#1b1b2a;--card2:#252538;--txt:#f2f2f8;--mut:#9a9ab5;--acc:#a259ff;--acc2:#ff4f9a;--ok:#2ecc71;--ko:#ff5c5c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -21,6 +21,7 @@ button:active{transform:scale(.98)}
 .ghost{background:var(--card)}
 .row{display:flex;gap:8px}
 input[type=text]{flex:1;min-width:0;font:inherit;color:var(--txt);background:var(--card);border:1px solid #33334d;border-radius:12px;padding:12px}
+input.yr{width:100%;font-size:36px;text-align:center;font-weight:700}
 .pl{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:6px 6px 6px 14px;margin:0 8px 8px 0}
 .pl button{padding:2px 9px;border-radius:999px;background:var(--card2)}
 .panel{background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
@@ -31,6 +32,9 @@ input[type=text]{flex:1;min-width:0;font:inherit;color:var(--txt);background:var
 .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .slot{display:block;width:100%;background:#2b2250;border:1px dashed var(--acc);margin:6px 0;padding:14px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid #33334d;margin:8px 0;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid2 .opt{margin:0;text-align:center;font-weight:600}
 .card{background:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:baseline}
 .card b{font-size:20px;color:var(--acc2)}
 .card span{color:var(--mut);font-size:14px}
@@ -40,7 +44,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;color:var(--txt);background:var
 .tg{width:100%;text-align:left;margin-top:8px}
 .tg.on{background:#1f4d34}
 .sm{font-size:14px;padding:9px 12px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;display:none;max-width:90%;text-align:center}
+.tag{display:inline-block;background:var(--card2);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--txt)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;display:none;max-width:90%;text-align:center;z-index:9}
 .spin{display:inline-block;width:34px;height:34px;border:4px solid var(--card2);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>
@@ -56,10 +61,12 @@ const app = $('#app');
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).toLowerCase().trim();
+const clean = s => String(s).replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/\s+-\s+.*$/, '').trim();
 
 const STYLES = [["Rock","rock hits"],["Pop","pop hits"],["Hip-hop / Rap","hip hop rap hits"],["Électro","electro dance hits"],["Disco / Funk","disco funk"],["R&B / Soul","rnb soul hits"],["Reggae","reggae hits"],["Metal","metal classics"],["Jazz","jazz classics"],["Variété","variété chanson"]];
 // 3e valeur : préfixes pays du code ISRC (pays du producteur), utilisés pour filtrer la langue
-const LANGS  = [
+const LANGS = [
   ["Français","chanson française",["FR","BE","CH","LU","MC","CA"]],
   ["Anglais","anglais",["GB","US","QM","QZ","QT","CA","AU","IE","NZ"]],
   ["Espagnol","latino español",["ES","MX","AR","CO","CL","PE","VE","PR","UY","EC","DO","CU"]],
@@ -67,12 +74,26 @@ const LANGS  = [
   ["Allemand","deutsch",["DE","AT","CH"]]
 ];
 const DECADES = [["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
+const DEC_ALL = [1950,1960,1970,1980,1990,2000,2010,2020];
+const decLabel = d => d >= 2000 ? d + 's' : String(d).slice(2) + 's';
+const decadeOf = y => Math.min(2020, Math.max(1950, Math.floor(y / 10) * 10));
 
-let S = { rounds: 5, dur: 20, style: null, lang: null, dec: null, custom: '' };
+// Jeux du mode « Quiz mix »
+const GAMES = {
+  artist: { label: 'Artiste', pts: 1, q: 'Qui chante ce titre ?' },
+  title:  { label: 'Titre', pts: 1, q: 'Quel est le titre ?' },
+  decade: { label: 'Décennie', pts: 1, q: 'De quelle décennie est ce titre ?' },
+  y4:     { label: 'Année ±4 ans', pts: 1, q: 'En quelle année ? (à 4 ans près)' },
+  y2:     { label: 'Année ±2 ans', pts: 2, q: 'En quelle année ? (à 2 ans près)' },
+  y0:     { label: 'Année exacte', pts: 3, q: 'En quelle année exactement ?' }
+};
+const TOL = { y4: 4, y2: 2, y0: 0 };
+
+let S = { mode: 'frise', games: ['artist', 'title', 'decade'], rounds: 5, dur: 20, style: [], lang: [], dec: [], custom: '' };
 let players = [];
 try { players = JSON.parse(localStorage.getItem('hm_players') || '[]'); } catch (e) {}
 const savePlayers = () => { try { localStorage.setItem('hm_players', JSON.stringify(players)); } catch (e) {} };
-let G = null, pool = [], used = new Set(), tm = null;
+let G = null, pool = [], allTracks = [], used = new Set(), tm = null;
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
@@ -86,26 +107,25 @@ function dz(path, params = {}) {
     const name = 'dzcb' + (++cbId);
     const q = new URLSearchParams({ ...params, output: 'jsonp', callback: name });
     const s = document.createElement('script');
-    const clean = () => { clearTimeout(t); delete window[name]; s.remove(); };
-    const t = setTimeout(() => { clean(); rej(new Error('Deezer ne répond pas')); }, 12000);
-    window[name] = d => { clean(); (d && d.error) ? rej(new Error(d.error.message || 'Erreur Deezer')) : res(d); };
-    s.onerror = () => { clean(); rej(new Error('Réseau indisponible')); };
+    const clean_ = () => { clearTimeout(t); delete window[name]; s.remove(); };
+    const t = setTimeout(() => { clean_(); rej(new Error('Deezer ne répond pas')); }, 12000);
+    window[name] = d => { clean_(); (d && d.error) ? rej(new Error(d.error.message || 'Erreur Deezer')) : res(d); };
+    s.onerror = () => { clean_(); rej(new Error('Réseau indisponible')); };
     s.src = 'https://api.deezer.com' + path + '?' + q;
     document.head.appendChild(s);
   });
 }
 
+// Renvoie [requêtes principales, requêtes de secours]
 function makeQueries() {
-  const parts = [
-    S.dec != null && DECADES[S.dec][2],
-    S.style != null && STYLES[S.style][1],
-    S.lang != null && LANGS[S.lang][1]
-  ].filter(Boolean);
-  if (!parts.length) return ['tubes de tous les temps', 'top hits', 'best of hits'];
-  const q = [parts.join(' ')];
-  if (parts.length > 2) for (let i = 0; i < parts.length; i++) q.push(parts.filter((_, j) => j !== i).join(' '));
-  if (parts.length > 1) parts.forEach(p => q.push(p));
-  return q;
+  const decs = S.dec.map(i => DECADES[i][2]), sts = S.style.map(i => STYLES[i][1]), lgs = S.lang.map(i => LANGS[i][1]);
+  if (!decs.length && !sts.length && !lgs.length) return [['tubes de tous les temps', 'top hits', 'best of hits'], []];
+  const full = [];
+  for (const a of (decs.length ? decs : [''])) for (const b of (sts.length ? sts : [''])) for (const c of (lgs.length ? lgs : ['']))
+    full.push([a, b, c].filter(Boolean).join(' '));
+  const main = shuffle(full).slice(0, 8);
+  const fallback = [...decs, ...sts, ...lgs].filter(x => !main.includes(x));
+  return [main, fallback];
 }
 
 async function buildPool() {
@@ -113,10 +133,13 @@ async function buildPool() {
   const c = S.custom.trim();
   const loadIds = async list => {
     for (const id of list) {
-      if (tracks.size >= 300) break;
+      if (tracks.size >= 600) break;
       try {
         const r = await dz('/playlist/' + id + '/tracks', { limit: 100 });
-        (r.data || []).forEach(t => { if (t && t.id && t.readable !== false && !tracks.has(t.id)) tracks.set(t.id, { id: t.id }); });
+        (r.data || []).forEach(t => {
+          if (t && t.id && t.readable !== false && !tracks.has(t.id))
+            tracks.set(t.id, { id: t.id, title: t.title_short || t.title || '', artist: (t.artist && t.artist.name) || '' });
+        });
       } catch (e) {}
     }
   };
@@ -124,18 +147,26 @@ async function buildPool() {
   if (m) {
     await loadIds([m[1]]);
   } else {
-    const queries = c ? [c] : makeQueries();
     const seen = new Set();
-    for (const q of queries) {
-      if (tracks.size >= 250) break;
-      try {
-        const r = await dz('/search/playlist', { q, limit: 15 });
-        const ids = (r.data || []).filter(p => p.nb_tracks >= 30 && !seen.has(p.id)).slice(0, 4).map(p => { seen.add(p.id); return p.id; });
-        await loadIds(ids);
-      } catch (e) {}
+    const run = async (queries, per) => {
+      for (const q of queries) {
+        if (tracks.size >= 600) break;
+        try {
+          const r = await dz('/search/playlist', { q, limit: 15 });
+          const ids = (r.data || []).filter(p => p.nb_tracks >= 30 && !seen.has(p.id)).slice(0, per).map(p => { seen.add(p.id); return p.id; });
+          await loadIds(ids);
+        } catch (e) {}
+      }
+    };
+    if (c) await run([c], 4);
+    else {
+      const [main, fb] = makeQueries();
+      await run(main, Math.min(4, Math.max(1, Math.ceil(8 / main.length))));
+      if (tracks.size < 150) await run(fb, 3);
     }
   }
-  return shuffle([...tracks.values()]);
+  allTracks = [...tracks.values()];
+  return shuffle([...allTracks]);
 }
 
 // Année de première sortie via MusicBrainz (code ISRC). Deezer donne souvent l'année d'une compilation.
@@ -159,20 +190,20 @@ const COMPIL = /hits|now that|compilation|best of|ann[ée]es|collection|tubes|gr
 
 // Tire un titre, récupère l'année + un lien d'écoute frais (les liens expirent)
 async function drawTrack() {
-  const dec = S.dec != null ? DECADES[S.dec][1] : null;
+  const isrcOk = S.lang.length ? S.lang.flatMap(i => LANGS[i][2]) : null;
   while (pool.length) {
     const t = pool.pop();
     try {
       const d = await dz('/track/' + t.id);
       if (!d.preview || !d.release_date) continue;
-      if (S.lang != null && !LANGS[S.lang][2].includes((d.isrc || '').slice(0, 2).toUpperCase())) continue;
+      if (isrcOk && !isrcOk.includes((d.isrc || '').slice(0, 2).toUpperCase())) continue;
       let year = await origYear(d);
       if (!year) {
         if (COMPIL.test((d.album && d.album.title) || '')) continue; // année de compilation : on écarte
         year = +d.release_date.slice(0, 4);
       }
       if (!year || year < 1900) continue;
-      if (dec != null && (year < dec || year >= dec + 10)) continue;
+      if (S.dec.length && !S.dec.some(i => year >= DECADES[i][1] && year < DECADES[i][1] + 10)) continue;
       const key = (d.title_short || d.title).toLowerCase() + '|' + d.artist.name.toLowerCase();
       if (used.has(key)) continue;
       used.add(key);
@@ -180,6 +211,27 @@ async function drawTrack() {
     } catch (e) { /* titre suivant */ }
   }
   throw new Error('Plus assez de titres : change de catégorie');
+}
+
+function distractors(field, correct) {
+  const out = [], seen = new Set([norm(field === 'title' ? clean(correct) : correct)]);
+  for (let n = 0; n < 120 && out.length < 3 && allTracks.length; n++) {
+    const t = allTracks[Math.floor(Math.random() * allTracks.length)];
+    const v = field === 'title' ? clean(t.title || '') : (t.artist || '');
+    if (!v || seen.has(norm(v))) continue;
+    seen.add(norm(v)); out.push(v);
+  }
+  return out;
+}
+function prepare(t) {
+  if (G.game === 'artist') t.choices = shuffle([t.artist, ...distractors('artist', t.artist)]);
+  if (G.game === 'title') { const ct = clean(t.title); t.choices = shuffle([ct, ...distractors('title', ct)]); }
+}
+function pickGame(prev) {
+  if (S.mode === 'frise') return 'frise';
+  let list = S.games;
+  if (list.length > 1 && prev) list = list.filter(g => g !== prev);
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 /* ---------- Audio / TV ---------- */
@@ -217,8 +269,9 @@ if (A.remote) {
 
 /* ---------- Rendu ---------- */
 const cp = () => G.players[G.turn % G.players.length];
+const plural = n => n > 1 ? 's' : '';
 function chips(list, key) {
-  return list.map((x, i) => `<button class="chip ${S[key] === i ? 'on' : ''}" data-a="tog" data-k="${key}" data-v="${i}">${esc(x[0])}</button>`).join('');
+  return list.map((x, i) => `<button class="chip ${S[key].includes(i) ? 'on' : ''}" data-a="tog" data-k="${key}" data-v="${i}">${esc(x[0])}</button>`).join('');
 }
 function numChips(key, vals, suffix) {
   return vals.map(v => `<button class="chip ${S[key] === v ? 'on' : ''}" data-a="set" data-k="${key}" data-v="${v}">${v}${suffix}</button>`).join('');
@@ -231,17 +284,27 @@ function render() {
 
 function renderSetup() {
   app.innerHTML = `
-  <h1>🎵 Hitster maison</h1>
-  <p class="sub">Devine l'année, place la chanson dans ta frise.</p>
+  <h1>🎵 Quiz musical</h1>
+  <p class="sub">Écoute, devine, marque des points.</p>
   <h2>Joueurs</h2>
   <div>${players.map((n, i) => `<span class="pl">${esc(n)}<button data-a="delp" data-i="${i}">✕</button></span>`).join('')}</div>
   <div class="row"><input type="text" id="pn" placeholder="Prénom du joueur" maxlength="20" autocomplete="off"><button data-a="addp">Ajouter</button></div>
-  <h2>Décennie</h2><div class="chips">${chips(DECADES, 'dec')}</div>
-  <h2>Style</h2><div class="chips">${chips(STYLES, 'style')}</div>
-  <h2>Langue</h2><div class="chips">${chips(LANGS, 'lang')}</div>
+  <h2>Mode de jeu</h2>
+  <div class="chips">
+    <button class="chip ${S.mode === 'frise' ? 'on' : ''}" data-a="set" data-k="mode" data-v="frise">Frise</button>
+    <button class="chip ${S.mode === 'quiz' ? 'on' : ''}" data-a="set" data-k="mode" data-v="quiz">Quiz mix</button>
+  </div>
+  ${S.mode === 'frise'
+    ? `<p class="sub" style="margin-top:8px;font-size:13px">Chaque joueur place les chansons dans sa frise chronologique.</p>`
+    : `<p class="sub" style="margin-top:8px;font-size:13px">À chaque tour, un jeu est tiré au hasard parmi ceux que tu coches.</p>
+       <div class="chips">${Object.entries(GAMES).map(([k, g]) => `<button class="chip ${S.games.includes(k) ? 'on' : ''}" data-a="tgame" data-v="${k}">${g.label} · ${g.pts} pt${plural(g.pts)}</button>`).join('')}</div>`}
+  <h2>Décennies</h2><div class="chips">${chips(DECADES, 'dec')}</div>
+  <h2>Styles</h2><div class="chips">${chips(STYLES, 'style')}</div>
+  <h2>Langues</h2><div class="chips">${chips(LANGS, 'lang')}</div>
+  <p class="sub" style="margin-top:8px;font-size:13px">Plusieurs choix possibles dans chaque catégorie. Rien de coché = tout.</p>
   <h2>Ou ta propre source</h2>
   <input type="text" id="cu" style="width:100%" placeholder="Lien/ID de playlist Deezer, ou mots-clés" value="${esc(S.custom)}">
-  <p class="sub" style="margin-top:6px;font-size:13px">Remplace Style et Langue. La décennie reste appliquée si choisie.</p>
+  <p class="sub" style="margin-top:6px;font-size:13px">Remplace Styles et Langues. Les décennies cochées restent appliquées.</p>
   <h2>Durée de l'extrait</h2><div class="chips">${numChips('dur', [10, 15, 20, 30], ' s')}</div>
   <h2>Tours par joueur</h2><div class="chips">${numChips('rounds', [3, 5, 8, 10], '')}</div>
   <button class="big" data-a="start">▶ Lancer la partie</button>`;
@@ -252,7 +315,13 @@ function renderLoading() {
 }
 
 function scoreboard() {
-  return `<div class="panel">${G.players.map(p => `<div class="score"><span>${esc(p.name)}</span><b>${p.score} pt${p.score > 1 ? 's' : ''}</b></div>`).join('')}</div>`;
+  return `<div class="panel">${G.players.map(p => `<div class="score"><span>${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>`;
+}
+
+function gameTag() {
+  if (G.game === 'frise') return 'Frise';
+  const g = GAMES[G.game];
+  return `${g.label} · ${g.pts} pt${plural(g.pts)}`;
 }
 
 function renderTurn() {
@@ -260,6 +329,7 @@ function renderTurn() {
   app.innerHTML = `
   <p class="sub">Tour ${G.turn + 1} / ${G.total}</p>
   <h1>À ${esc(p.name)} de jouer</h1>
+  <p><span class="tag">🎲 ${esc(gameTag())}</span></p>
   ${scoreboard()}
   <button class="big" data-a="go">▶ Lancer la chanson</button>
   <div class="row" style="margin-top:12px"><button class="ghost" style="flex:1" data-a="cast">📺 Choisir la TV</button><button class="ghost" data-a="quit">Quitter</button></div>`;
@@ -276,28 +346,45 @@ function timelineHtml(p) {
   return h;
 }
 
+function answersHtml() {
+  const g = G.game, c = G.cur;
+  if (g === 'artist' || g === 'title') return (c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}">${esc(v)}</button>`).join('');
+  if (g === 'decade') return `<div class="grid2">${DEC_ALL.map(d => `<button class="opt" data-a="pickdec" data-v="${d}">${decLabel(d)}</button>`).join('')}</div>`;
+  return `<input type="text" class="yr" id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année" autocomplete="off">
+          <button class="big" data-a="guess">Valider</button>`;
+}
+
 function renderPlay() {
   const p = cp();
+  const isFrise = G.game === 'frise';
   app.innerHTML = `
-  <p class="sub">${esc(p.name)} · tour ${G.turn + 1} / ${G.total}</p>
+  <p class="sub">${esc(p.name)} · tour ${G.turn + 1} / ${G.total} · ${esc(gameTag())}</p>
   <div class="panel now"><div class="note">🎧</div><div id="cd" style="font-size:28px;font-weight:700">${S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
   <div class="row" style="margin-top:10px">
     <button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>
     <button class="sm ghost" style="flex:1" data-a="cast">📺 TV</button>
     <button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>
   </div>
-  <h2>Où se place cette chanson dans ta frise ?</h2>
-  ${timelineHtml(p)}`;
+  <h2>${isFrise ? 'Où se place cette chanson dans ta frise ?' : esc(GAMES[G.game].q)}</h2>
+  ${isFrise ? timelineHtml(p) : answersHtml()}`;
 }
 
 function renderReveal() {
-  const c = G.cur, ok = G.res.ok;
+  const c = G.cur, r = G.res, isFrise = G.game === 'frise';
+  const head = isFrise
+    ? (r.ok ? '✅ Bien placée ! +1' : '❌ Raté')
+    : (r.ok ? `✅ Bonne réponse ! +${r.pts}` : '❌ Raté');
+  let given = '';
+  if (!isFrise) {
+    given = `<p class="sub" style="text-align:center">Ta réponse : <b style="color:var(--txt)">${esc(r.given)}</b>${r.diff != null ? ` · écart : ${r.diff} an${plural(r.diff)}` : ''}</p>`;
+  }
   app.innerHTML = `
-  <div class="res ${ok ? 'ok' : 'ko'}">${ok ? '✅ Bien placée ! +1' : '❌ Raté'}</div>
+  <div class="res ${r.ok ? 'ok' : 'ko'}">${head}</div>
+  ${given}
   <div class="panel"><div class="year">${c.year}</div>
   <p style="text-align:center;margin:10px 0 0"><b>${esc(c.title)}</b><br><span style="color:var(--mut)">${esc(c.artist)}</span></p></div>
-  <button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
-  <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>
+  ${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
+  <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>` : ''}
   <div class="row" style="margin-top:12px"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div>`;
 }
 
@@ -306,9 +393,9 @@ function renderEnd() {
   app.innerHTML = `
   <h1>🏆 Fin de partie</h1>
   <p class="sub">Bravo ${esc(r[0].name)} !</p>
-  <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${p.score > 1 ? 's' : ''}</b></div>`).join('')}</div>
+  <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
   <h2>Les morceaux joués</h2>
-  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}</span><span style="white-space:nowrap">${esc(l.name)} ${l.ok ? '✅' : '❌'}</span></div>`).join('')}
+  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.ok ? '✅' : '❌'} +${l.pts}</span></div>`).join('')}
   <button class="big" data-a="start">🔁 Rejouer (mêmes réglages)</button>
   <button class="big ghost" data-a="quit" style="margin-top:8px">Retour au menu</button>`;
 }
@@ -316,15 +403,19 @@ function renderEnd() {
 /* ---------- Actions ---------- */
 async function start() {
   if (!players.length) return toast('Ajoute au moins un joueur');
+  if (S.mode === 'quiz' && !S.games.length) return toast('Coche au moins un jeu');
   used = new Set();
   G = { phase: 'loading', msg: 'Recherche des titres…' }; render();
   try {
     pool = await buildPool();
     if (pool.length < 20) throw new Error('Trop peu de titres trouvés : change de catégorie');
     const pl = players.map(n => ({ name: n, score: 0, timeline: [] }));
-    G = { phase: 'loading', msg: 'Distribution des cartes de départ…', players: pl, turn: 0, total: S.rounds * pl.length, next: null, log: [] };
+    G = { phase: 'loading', msg: 'Préparation…', players: pl, turn: 0, total: S.rounds * pl.length, next: null, log: [], game: pickGame(null) };
     render();
-    for (const p of pl) { const t = await drawTrack(); p.timeline.push({ year: t.year, title: t.title, artist: t.artist }); }
+    if (S.mode === 'frise') {
+      G.msg = 'Distribution des cartes de départ…'; render();
+      for (const p of pl) { const t = await drawTrack(); p.timeline.push({ year: t.year, title: t.title, artist: t.artist }); }
+    }
     G.phase = 'turn'; render();
   } catch (e) { G = null; render(); toast(e.message); }
 }
@@ -335,14 +426,29 @@ async function go() {
   try {
     let t = G.next ? await G.next : null; G.next = null;
     if (!t) t = await drawTrack();
+    prepare(t);
     G.cur = t; G.phase = 'play'; render(); play();
     G.next = drawTrack().catch(() => null);
   } catch (e) { G.phase = 'turn'; render(); toast(e.message); }
 }
 
+function finishQuiz(ok, given, diff) {
+  G.res = { ok, given, diff: diff == null ? null : diff, pts: ok ? GAMES[G.game].pts : 0 };
+  stopAudio(); G.phase = 'reveal'; render();
+}
+
 const actions = {
-  set: d => { S[d.k] = +d.v; render(); },
-  tog: d => { S[d.k] = S[d.k] === +d.v ? null : +d.v; render(); },
+  set: d => { S[d.k] = isNaN(d.v) ? d.v : +d.v; render(); },
+  tog: d => {
+    const a = S[d.k], v = +d.v, i = a.indexOf(v);
+    i >= 0 ? a.splice(i, 1) : a.push(v);
+    render();
+  },
+  tgame: d => {
+    const i = S.games.indexOf(d.v);
+    i >= 0 ? S.games.splice(i, 1) : S.games.push(d.v);
+    render();
+  },
   addp: () => {
     const i = $('#pn'), n = i.value.trim();
     if (n && players.length < 10) { players.push(n); savePlayers(); renderSetup(); $('#pn').focus(); }
@@ -354,24 +460,39 @@ const actions = {
   replay: () => play(),
   skip: async () => {
     stopAudio(); toast('Nouveau titre…');
-    try { G.cur = await drawTrack(); play(); } catch (e) { toast(e.message); }
+    try { const t = await drawTrack(); prepare(t); G.cur = t; render(); play(); } catch (e) { toast(e.message); }
   },
   place: d => {
     const p = cp(), i = +d.i, tl = p.timeline, y = G.cur.year;
     const prev = tl[i - 1], nx = tl[i];
     const ok = (!prev || prev.year <= y) && (!nx || y <= nx.year);
-    G.res = { ok }; G.bt = false; G.ba = false;
+    G.res = { ok, pts: ok ? 1 : 0 }; G.bt = false; G.ba = false;
     if (ok) tl.splice(i, 0, { year: y, title: G.cur.title, artist: G.cur.artist });
     stopAudio(); G.phase = 'reveal'; render();
+  },
+  pick: d => {
+    const v = G.cur.choices[+d.v];
+    const right = G.game === 'artist' ? G.cur.artist : clean(G.cur.title);
+    finishQuiz(norm(v) === norm(right), v);
+  },
+  pickdec: d => finishQuiz(+d.v === decadeOf(G.cur.year), decLabel(+d.v)),
+  guess: () => {
+    const v = parseInt(($('#yr') || {}).value, 10);
+    if (!v || v < 1900 || v > 2100) return toast('Entre une année (ex. 1985)');
+    const diff = Math.abs(v - G.cur.year);
+    finishQuiz(diff <= TOL[G.game], String(v), diff);
   },
   bt: () => { G.bt = !G.bt; render(); },
   ba: () => { G.ba = !G.ba; render(); },
   next: () => {
     const p = cp();
-    p.score += (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0);
-    G.log.push({ name: p.name, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok });
+    const pts = G.game === 'frise' ? (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0) : G.res.pts;
+    p.score += pts;
+    G.log.push({ name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
     G.turn++; stopAudio();
-    G.phase = G.turn >= G.total ? 'end' : 'turn'; render();
+    if (G.turn >= G.total) G.phase = 'end';
+    else { G.phase = 'turn'; G.game = pickGame(G.game); }
+    render();
   },
   quit: () => { stopAudio(); G = null; render(); }
 };
@@ -381,7 +502,11 @@ app.addEventListener('click', e => {
   if (b && actions[b.dataset.a]) actions[b.dataset.a](b.dataset);
 });
 app.addEventListener('input', e => { if (e.target.id === 'cu') S.custom = e.target.value; });
-app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pn') actions.addp(); });
+app.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'pn') actions.addp();
+  if (e.target.id === 'yr') actions.guess();
+});
 
 render();
 </script>
