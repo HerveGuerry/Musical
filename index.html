@@ -169,22 +169,51 @@ async function buildPool() {
   return shuffle([...allTracks]);
 }
 
-// Année de première sortie via MusicBrainz (code ISRC). Deezer donne souvent l'année d'une compilation.
+// Année de première sortie via MusicBrainz (Deezer donne souvent l'année d'une compilation ou d'une réédition).
+// 1) recherche par titre + artiste : on garde la date la plus ancienne ; 2) à défaut, par code ISRC.
 let mbLast = 0;
+async function mbGet(path) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const wait = mbLast + 1100 - Date.now();
+      mbLast = Date.now() + Math.max(0, wait);
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch('https://musicbrainz.org/ws/2' + path, { signal: ctl.signal });
+      clearTimeout(to);
+      if (r.status === 503 || r.status === 429) { await new Promise(r => setTimeout(r, 2500)); continue; }
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) { if (attempt) return null; }
+  }
+  return null;
+}
+const yearsOf = list => (list || []).map(x => +String(x['first-release-date'] || '').slice(0, 4)).filter(y => y >= 1900);
+const BAD_VERSION = /live|remix|demo|karaoke|instrumental|tribute|cover|medley/i;
 async function origYear(d) {
-  if (!d.isrc) return null;
-  try {
-    const wait = mbLast + 1100 - Date.now();
-    mbLast = Date.now() + Math.max(0, wait);
-    if (wait > 0) await new Promise(r => setTimeout(r, wait));
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch('https://musicbrainz.org/ws/2/recording?query=isrc:' + encodeURIComponent(d.isrc) + '&fmt=json&limit=10', { signal: ctl.signal });
-    clearTimeout(to);
-    if (!r.ok) return null;
-    const j = await r.json();
-    const ys = (j.recordings || []).map(x => +String(x['first-release-date'] || '').slice(0, 4)).filter(y => y >= 1900);
-    return ys.length ? Math.min(...ys) : null;
-  } catch (e) { return null; }
+  const title = clean(d.title_short || d.title || ''), artist = (d.artist && d.artist.name) || '';
+  if (title && artist) {
+    const q = 'recording:"' + title.replace(/"/g, '') + '" AND artist:"' + artist.replace(/"/g, '') + '"';
+    const j = await mbGet('/recording?query=' + encodeURIComponent(q) + '&fmt=json&limit=25');
+    if (j) {
+      const ok = (j.recordings || []).filter(r => {
+        if (norm(clean(r.title || '')) !== norm(title)) return false;
+        if (BAD_VERSION.test(r.disambiguation || '') || BAD_VERSION.test(r.title || '')) return false;
+        return (r['artist-credit'] || []).some(c => {
+          const n = norm(c.name || (c.artist && c.artist.name) || ''), a = norm(artist);
+          return n && (n.includes(a) || a.includes(n));
+        });
+      });
+      const ys = yearsOf(ok);
+      if (ys.length) return Math.min(...ys);
+    }
+  }
+  if (d.isrc) {
+    const j = await mbGet('/recording?query=' + encodeURIComponent('isrc:' + d.isrc) + '&fmt=json&limit=10');
+    const ys = yearsOf(j && j.recordings);
+    if (ys.length) return Math.min(...ys);
+  }
+  return null;
 }
 const COMPIL = /hits|now that|compilation|best of|ann[ée]es|collection|tubes|greatest|anthology|\b(19|20)\d\d\b|mix|party|top \d|essential|classics|gold/i;
 
@@ -200,6 +229,7 @@ async function drawTrack() {
       let year = await origYear(d);
       if (!year) {
         if (COMPIL.test((d.album && d.album.title) || '')) continue; // année de compilation : on écarte
+        try { const al = await dz('/album/' + d.album.id); if (al.record_type === 'compile') continue; } catch (e) {}
         year = +d.release_date.slice(0, 4);
       }
       if (!year || year < 1900) continue;
@@ -385,6 +415,7 @@ function renderReveal() {
   <p style="text-align:center;margin:10px 0 0"><b>${esc(c.title)}</b><br><span style="color:var(--mut)">${esc(c.artist)}</span></p></div>
   ${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
   <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>` : ''}
+  <button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse (annuler les points)</button>
   <div class="row" style="margin-top:12px"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div>`;
 }
 
@@ -395,7 +426,7 @@ function renderEnd() {
   <p class="sub">Bravo ${esc(r[0].name)} !</p>
   <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
   <h2>Les morceaux joués</h2>
-  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.ok ? '✅' : '❌'} +${l.pts}</span></div>`).join('')}
+  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.doubt ? '⚠️' : (l.ok ? '✅' : '❌')} +${l.pts}</span></div>`).join('')}
   <button class="big" data-a="start">🔁 Rejouer (mêmes réglages)</button>
   <button class="big ghost" data-a="quit" style="margin-top:8px">Retour au menu</button>`;
 }
@@ -433,6 +464,7 @@ async function go() {
 }
 
 function finishQuiz(ok, given, diff) {
+  G.doubt = false;
   G.res = { ok, given, diff: diff == null ? null : diff, pts: ok ? GAMES[G.game].pts : 0 };
   stopAudio(); G.phase = 'reveal'; render();
 }
@@ -466,7 +498,7 @@ const actions = {
     const p = cp(), i = +d.i, tl = p.timeline, y = G.cur.year;
     const prev = tl[i - 1], nx = tl[i];
     const ok = (!prev || prev.year <= y) && (!nx || y <= nx.year);
-    G.res = { ok, pts: ok ? 1 : 0 }; G.bt = false; G.ba = false;
+    G.res = { ok, pts: ok ? 1 : 0, i }; G.bt = false; G.ba = false; G.doubt = false;
     if (ok) tl.splice(i, 0, { year: y, title: G.cur.title, artist: G.cur.artist });
     stopAudio(); G.phase = 'reveal'; render();
   },
@@ -482,13 +514,15 @@ const actions = {
     const diff = Math.abs(v - G.cur.year);
     finishQuiz(diff <= TOL[G.game], String(v), diff);
   },
+  doubt: () => { G.doubt = !G.doubt; render(); },
   bt: () => { G.bt = !G.bt; render(); },
   ba: () => { G.ba = !G.ba; render(); },
   next: () => {
     const p = cp();
-    const pts = G.game === 'frise' ? (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0) : G.res.pts;
+    let pts = G.game === 'frise' ? (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0) : G.res.pts;
+    if (G.doubt) { pts = 0; if (G.game === 'frise' && G.res.ok) p.timeline.splice(G.res.i, 1); }
     p.score += pts;
-    G.log.push({ name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
+    G.log.push({ doubt: G.doubt, name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
     G.turn++; stopAudio();
     if (G.turn >= G.total) G.phase = 'end';
     else { G.phase = 'turn'; G.game = pickGame(G.game); }
@@ -511,7 +545,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = '77D69F0559C9';
+const BUILD = '8F6B89D77B29';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
