@@ -131,6 +131,8 @@ body.tv .loglist .card{min-width:0}
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
+// Sur iPhone la recopie d'écran envoie déjà le son : on masque le bouton « Son TV » (utile sur Android/Chromecast)
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -445,7 +447,7 @@ function renderTurn() {
     <div>${scoreboard()}</div>
   </div>
   <button class="big" data-a="go">▶ Lancer la chanson</button>
-  <div class="row" style="margin-top:12px"><button class="ghost" style="flex:1" data-a="cast">🔊 Son sur la TV</button><button class="ghost" style="flex:1" data-a="tv">🖥 Affichage TV : ${S.tv ? 'oui' : 'non'}</button><button class="ghost" data-a="quit">Quitter</button></div>`;
+  <div class="row" style="margin-top:12px">${IS_IOS ? '' : '<button class="ghost" style="flex:1" data-a="cast">🔊 Son sur la TV</button>'}<button class="ghost" style="flex:1" data-a="tv">🖥 Affichage TV : ${S.tv ? 'oui' : 'non'}</button><button class="ghost" data-a="quit">Quitter</button></div>`;
 }
 
 function timelineHtml(p) {
@@ -477,7 +479,7 @@ function renderPlay() {
       <div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
       <div class="row" style="margin-top:10px">
         <button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>
-        <button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>
+        ${IS_IOS ? '' : '<button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>'}
         <button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>
       </div>
     </div>
@@ -677,7 +679,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = 'D13A05859C02';
+const BUILD = '097239EBCBE8';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
