@@ -405,7 +405,7 @@ function renderSetup() {
     : `<p class="sub" style="margin-top:8px;font-size:13px">À chaque tour, un jeu est tiré au hasard parmi ceux que tu coches.</p>
        <div class="chips">${Object.entries(GAMES).map(([k, g]) => `<button class="chip ${S.games.includes(k) ? 'on' : ''}" data-a="tgame" data-v="${k}">${g.label} · ${g.pts} pt${plural(g.pts)}</button>`).join('')}</div>`}
   <h2>Affichage</h2>
-  <div class="chips"><button class="chip ${S.tv ? 'on' : ''}" data-a="tv">🖥 Mode TV (gros affichage, pour la recopie d'écran)</button></div>
+  <div class="chips"><button class="chip ${S.tv ? 'on' : ''}" data-a="tv">🖥 Affichage TV (gros écran, pour la recopie d'écran)</button></div>
   <h2>Décennies</h2><div class="chips">${chips(DECADES, 'dec')}</div>
   <h2>Styles</h2><div class="chips">${chips(STYLES, 'style')}</div>
   <h2>Langues</h2><div class="chips">${chips(LANGS, 'lang')}</div>
@@ -445,7 +445,7 @@ function renderTurn() {
     <div>${scoreboard()}</div>
   </div>
   <button class="big" data-a="go">▶ Lancer la chanson</button>
-  <div class="row" style="margin-top:12px"><button class="ghost" style="flex:1" data-a="cast">📺 Choisir la TV</button><button class="ghost" style="flex:1" data-a="tv">🖥 Mode TV : ${S.tv ? 'oui' : 'non'}</button><button class="ghost" data-a="quit">Quitter</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="ghost" style="flex:1" data-a="cast">🔊 Son sur la TV</button><button class="ghost" style="flex:1" data-a="tv">🖥 Affichage TV : ${S.tv ? 'oui' : 'non'}</button><button class="ghost" data-a="quit">Quitter</button></div>`;
 }
 
 function timelineHtml(p) {
@@ -477,7 +477,7 @@ function renderPlay() {
       <div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
       <div class="row" style="margin-top:10px">
         <button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>
-        <button class="sm ghost" style="flex:1" data-a="cast">📺 TV</button>
+        <button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>
         <button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>
       </div>
     </div>
@@ -677,7 +677,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = 'D3FCB49F388A';
+const BUILD = 'D13A05859C02';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
