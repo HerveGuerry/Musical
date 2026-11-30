@@ -64,7 +64,7 @@ input.yr{width:100%;font-size:36px;text-align:center;font-weight:700}
 .cf{position:fixed;top:-50px;pointer-events:none;z-index:20;animation:fall 2.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg);opacity:.3}}
 /* ----- Mode TV : tailles relatives à la hauteur de l'écran (recopie AirPlay en paysage) ----- */
-body.tv{--u:min(1vh,1.8vw);font-size:clamp(14px,calc(var(--u)*4),26px)}
+body.tv{--u:min(1.12vh,2vw);font-size:clamp(14px,calc(var(--u)*4),26px)}
 body.tv main{max-width:none;padding:calc(var(--u)*2) calc(var(--u)*4) calc(var(--u)*6)}
 body.tv h1{font-size:calc(var(--u)*11);margin:0 0 calc(var(--u)*1)}
 body.tv h2{font-size:calc(var(--u)*3.2);margin:calc(var(--u)*1.5) 0 calc(var(--u)*1)}
@@ -84,14 +84,43 @@ body.tv .sb{height:calc(var(--u)*2.2)}
 body.tv .card{font-size:calc(var(--u)*3.6)}
 body.tv .card b{font-size:calc(var(--u)*5)}
 body.tv .slot{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*2.2)}
-body.tv .year{font-size:calc(var(--u)*34)}
+body.tv .year{font-size:calc(var(--u)*26)}
 body.tv .res{font-size:calc(var(--u)*7)}
 body.tv .tg{font-size:calc(var(--u)*3.8)}
-body.tv .cov{width:calc(var(--u)*52)}
+body.tv .cov{width:calc(var(--u)*44)}
 body.tv .note{font-size:calc(var(--u)*30)}
 @media (orientation:landscape){
   body.tv .twocol{display:grid;grid-template-columns:1fr 1.3fr;gap:calc(var(--u)*4);align-items:start}
 }
+
+.sh{display:none}
+.rev{display:grid;grid-template-areas:"cover" "info" "act";gap:12px}
+.a-cover{grid-area:cover;text-align:center}.a-info{grid-area:info}.a-act{grid-area:act}
+body.tv .lg{display:none}
+body.tv .sh{display:inline;font-size:calc(var(--u)*6);line-height:1}
+body.tv .tl{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1);align-items:stretch}
+body.tv .tl .slot{width:auto;margin:0;padding:calc(var(--u)*1) calc(var(--u)*2.2);min-height:calc(var(--u)*11)}
+body.tv .tl .card{flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--u)*1) calc(var(--u)*2)}
+body.tv .tl .card span{display:none}
+body.tv .tgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:calc(var(--u)*1.2)}
+body.tv .tgs .tg{margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*3.2);padding:calc(var(--u)*1.6)}
+body.tv .loglist{columns:1;column-gap:calc(var(--u)*2)}
+body.tv .loglist .card{break-inside:avoid;font-size:calc(var(--u)*2.8);margin-bottom:calc(var(--u)*.8)!important;padding:calc(var(--u)*.8) calc(var(--u)*1.4)}
+body.tv .loglist .card b{font-size:calc(var(--u)*3.4)}
+@media (orientation:landscape){
+  body.tv .rev{grid-template-columns:1fr 1.3fr;grid-template-areas:"cover info" "act info";gap:calc(var(--u)*2) calc(var(--u)*4);align-content:start;align-items:start}
+}
+
+body.tv .loglist .lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.tv .loglist small{display:none}
+body.tv .loglist.c2{columns:2}
+body.tv .loglist.c3{columns:3}
+body.tv .loglist.c4{columns:4}
+
+body.tv .twocol>div{min-width:0}
+body.tv .endscr h1{font-size:calc(var(--u)*6.5);white-space:nowrap}
+body.tv .endscr .row .big{font-size:calc(var(--u)*4);padding:calc(var(--u)*1.8)}
+body.tv .loglist .card{min-width:0}
 </style>
 </head>
 <body>
@@ -354,6 +383,7 @@ function numChips(key, vals, suffix) {
 }
 
 function render() {
+  document.body.classList.toggle('tv', !!(S.tv && G));
   if (!G) return renderSetup();
   ({ loading: renderLoading, turn: renderTurn, play: renderPlay, reveal: renderReveal, end: renderEnd })[G.phase]();
 }
@@ -423,10 +453,10 @@ function timelineHtml(p) {
   for (let i = 0; i <= tl.length; i++) {
     const prev = tl[i - 1], nx = tl[i];
     const label = !prev ? `Avant ${nx.year}` : !nx ? `Après ${prev.year}` : `Entre ${prev.year} et ${nx.year}`;
-    h += `<button class="slot" data-a="place" data-i="${i}">${label}</button>`;
+    h += `<button class="slot" data-a="place" data-i="${i}"><span class="lg">${label}</span><span class="sh">＋</span></button>`;
     if (nx) h += `<div class="card"><b>${nx.year}</b><span>${esc(nx.title)} — ${esc(nx.artist)}</span></div>`;
   }
-  return h;
+  return `<div class="tl">${h}</div>`;
 }
 
 function answersHtml() {
@@ -469,18 +499,18 @@ function renderReveal() {
   }
   app.innerHTML = `
   ${c.cover ? `<div class="covbg" style="background-image:url('${esc(c.cover)}')"></div>` : ''}
-  <div class="twocol">
-    <div style="text-align:center">${c.cover ? `<img class="cov" src="${esc(c.cover)}" alt="" onerror="this.style.display='none'">` : '<div class="note">🎵</div>'}</div>
-    <div>
+  <div class="rev">
+    <div class="a-cover">${c.cover ? `<img class="cov" src="${esc(c.cover)}" alt="" onerror="this.style.display='none'">` : '<div class="note">🎵</div>'}</div>
+    <div class="a-info">
       <div class="res ${r.ok ? 'ok' : 'ko'}">${head}</div>
       ${given}
       <div class="panel"><div class="year" id="yb">${c.year}</div>
       <p style="text-align:center;margin:10px 0 0"><b>${esc(c.title)}</b><br><span style="color:var(--mut)">${esc(c.artist)}</span></p></div>
-      ${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
+      <div class="tgs">${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
       <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>` : ''}
-      <button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse (annuler les points)</button>
-      <div class="row" style="margin-top:12px"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div>
+      <button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse</button></div>
     </div>
+    <div class="a-act"><div class="row"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div></div>
   </div>`;
   if (!G.shown) {
     G.shown = true;
@@ -513,13 +543,19 @@ function burst() {
 function renderEnd() {
   const r = [...G.players].sort((a, b) => b.score - a.score);
   app.innerHTML = `
-  <h1>🏆 Fin de partie</h1>
-  <p class="sub">Bravo ${esc(r[0].name)} !</p>
-  <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
-  <h2>Les morceaux joués</h2>
-  ${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.doubt ? '⚠️' : (l.ok ? '✅' : '❌')} +${l.pts}</span></div>`).join('')}
-  <button class="big" data-a="start">🔁 Rejouer (mêmes réglages)</button>
-  <button class="big ghost" data-a="quit" style="margin-top:8px">Retour au menu</button>`;
+  <div class="twocol endscr">
+    <div>
+      <h1>🏆 Fin de partie</h1>
+      <p class="sub">Bravo ${esc(r[0].name)} !</p>
+      <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="big" data-a="start">🔁 Rejouer</button><button class="big ghost" data-a="quit">Menu</button></div>
+    </div>
+    <div>
+      <h2>Les morceaux joués</h2>
+      <div class="loglist ${G.log.length > 36 ? 'c4' : G.log.length > 24 ? 'c3' : G.log.length > 12 ? 'c2' : ''}">${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span class="lt" style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.doubt ? '⚠️' : (l.ok ? '✅' : '❌')} +${l.pts}</span></div>`).join('')}</div>
+    </div>
+  </div>
+`;
 }
 
 /* ---------- Actions ---------- */
@@ -641,7 +677,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = 'FE8497298427';
+const BUILD = 'D3FCB49F388A';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
