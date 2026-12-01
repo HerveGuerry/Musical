@@ -131,7 +131,7 @@ body.tv .loglist .card{min-width:0}
 main{padding-top:max(16px,env(safe-area-inset-top))}
 #hb{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:36px;height:36px;padding:0;border-radius:50%;background:var(--card2);font-weight:800;font-size:18px;opacity:.85}
 body.tv #hb{display:none}
-#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17f2;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
 #help .in{max-width:560px;margin:0 auto}
 #help h3{margin:18px 0 6px;font-size:16px;color:var(--acc2)}
 #help p,#help li{color:var(--txt);font-size:15px;margin:4px 0}
@@ -172,9 +172,9 @@ const LANGS = [
   ["Italien","italiano",["IT","SM"]],
   ["Allemand","deutsch",["DE","AT","CH"]]
 ];
-const DECADES = [["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
+const DECADES = [["Avant 1960",1900,"années 50 chansons classiques"],["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
 const DEC_ALL = [1950,1960,1970,1980,1990,2000,2010,2020];
-const decLabel = d => d >= 2000 ? d + 's' : String(d).slice(2) + 's';
+const decLabel = d => d >= 2000 ? d + 's' : d < 1960 ? 'Avant 1960' : String(d).slice(2) + 's';
 const decadeOf = y => Math.min(2020, Math.max(1950, Math.floor(y / 10) * 10));
 
 // Jeux du mode « Quiz mix »
@@ -334,7 +334,7 @@ async function drawTrack() {
         year = +d.release_date.slice(0, 4);
       }
       if (!year || year < 1900) continue;
-      if (S.dec.length && !S.dec.some(i => year >= DECADES[i][1] && year < DECADES[i][1] + 10)) continue;
+      if (S.dec.length && !S.dec.some(i => year >= DECADES[i][1] && year < (DECADES[i][1] === 1900 ? 1960 : DECADES[i][1] + 10))) continue;
       const key = (d.title_short || d.title).toLowerCase() + '|' + d.artist.name.toLowerCase();
       if (used.has(key)) continue;
       used.add(key);
@@ -703,7 +703,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = '228B35C11FE6';
+const BUILD = '2A364A743304';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
