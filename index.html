@@ -129,11 +129,27 @@ body.tv .endscr h1{font-size:calc(var(--u)*6.5);white-space:nowrap}
 body.tv .endscr .row .big{font-size:calc(var(--u)*4);padding:calc(var(--u)*1.8)}
 body.tv .loglist .card{min-width:0}
 main{padding-top:max(16px,env(safe-area-inset-top))}
+#hb{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:36px;height:36px;padding:0;border-radius:50%;background:var(--card2);font-weight:800;font-size:18px;opacity:.85}
+body.tv #hb{display:none}
+#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17f2;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+#help .in{max-width:560px;margin:0 auto}
+#help h3{margin:18px 0 6px;font-size:16px;color:var(--acc2)}
+#help p,#help li{color:var(--txt);font-size:15px;margin:4px 0}
+#help ul{padding-left:20px;margin:4px 0}
+#help table{width:100%;border-collapse:collapse;font-size:15px}
+#help td{padding:5px 0;border-bottom:1px solid #2a2a40}
+#help td:last-child{text-align:right;color:var(--acc2);font-weight:700}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div id="toast"></div>
+<button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
+<div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Simple</b> : un seul téléphone, on joue chacun son tour. Aucune connexion entre téléphones.</p>
+<h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
+<h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
+<h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
+<h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
 const $ = s => document.querySelector(s);
@@ -687,7 +703,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = '5850B840D923';
+const BUILD = '228B35C11FE6';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
