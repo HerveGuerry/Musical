@@ -139,6 +139,12 @@ body.tv #hb{display:none}
 #help table{width:100%;border-collapse:collapse;font-size:15px}
 #help td{padding:5px 0;border-bottom:1px solid #2a2a40}
 #help td:last-child{text-align:right;color:var(--acc2);font-weight:700}
+.lyr{font-size:20px;font-weight:700;text-align:center;line-height:1.5;margin:8px 0}
+body.tv .lyr{font-size:calc(var(--u)*5.2)}
+.fold{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;margin-top:10px;background:var(--card);padding:12px 14px}
+.fold span{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fold b{white-space:nowrap}
+.foldbody{padding:10px 0 2px}
 </style>
 </head>
 <body>
@@ -149,7 +155,7 @@ body.tv #hb{display:none}
 <h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
 <h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
 <h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
-<h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
+<h3>Paroles (Paroles → titre, Karaoké muet)</h3><ul><li>Deux jeux du Quiz mix, <b>2 pts</b> chacun, sans musique : l'appli affiche 2 lignes de paroles. <b>Paroles → titre</b> : retrouve la chanson. <b>Karaoké muet</b> : retrouve la ligne qui suit.</li><li>Les paroles viennent d'un service gratuit (LRCLIB). Si une chanson n'en a pas, le jeu se transforme automatiquement en jeu « Titre » pour ce tour.</li></ul><h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
 const $ = s => document.querySelector(s);
@@ -185,7 +191,9 @@ const GAMES = {
   y4:     { label: 'Année ±4 ans', pts: 1, q: 'En quelle année ? (à 4 ans près)' },
   y2:     { label: 'Année ±2 ans', pts: 2, q: 'En quelle année ? (à 2 ans près)' },
   y0:     { label: 'Année exacte', pts: 3, q: 'En quelle année exactement ?' },
-  short:  { label: 'Extrait court', pts: 2, q: 'Quel est le titre ? (écoute très courte)' }
+  short:  { label: 'Extrait court', pts: 2, q: 'Quel est le titre ? (écoute très courte)' },
+  lyrics: { label: 'Paroles → titre', pts: 2, q: 'De quelle chanson viennent ces paroles ?' },
+  karaoke: { label: 'Karaoké muet', pts: 2, q: 'Quelle est la ligne suivante ?' }
 };
 const SHORT = 4; // secondes d'écoute pour « Extrait court »
 const TEAMS = [['🔵', 'Bleus'], ['🔴', 'Rouges']];
@@ -371,6 +379,54 @@ function prepare(t) {
   if (G.game === 'title' || G.game === 'short') { const ct = clean(t.title); t.choices = shuffle([ct, ...distractors('title', ct)]); }
   if (G.game === 'short') t.off = 2 + Math.floor(Math.random() * 20);
 }
+/* ---------- Jeux de paroles (source : LRCLIB) : 2 ou 3 lignes seulement, jamais la chanson entière ---------- */
+const LYR = g => g === 'lyrics' || g === 'karaoke';
+async function lrc(path) {
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('https://lrclib.net/api/' + path, { signal: ctl.signal }); clearTimeout(to);
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function getLines(t) {
+  if (t.lines !== undefined) return t.lines;
+  const ti = clean(t.title || ''), ar = t.artist || '';
+  const q = 'track_name=' + encodeURIComponent(ti) + '&artist_name=' + encodeURIComponent(ar);
+  let j = await lrc('get?' + q), txt = j && (j.plainLyrics || j.syncedLyrics);
+  if (!txt) { const l = await lrc('search?' + q); const f = Array.isArray(l) && l.find(x => x.plainLyrics || x.syncedLyrics); txt = f && (f.plainLyrics || f.syncedLyrics); }
+  let lines = null;
+  if (txt) {
+    const seen = new Set();
+    lines = String(txt).split('\n').map(x => x.replace(/^\[[^\]]*\]\s*/, '').trim()).filter(x => {
+      if (x.length < 10 || x.length > 70 || /^\(.*\)$/.test(x)) return false;
+      const k = norm(x); if (seen.has(k)) return false; seen.add(k); return true;
+    });
+    if (lines.length < 6) lines = null;
+  }
+  return (t.lines = lines);
+}
+async function prepLyrics(t, g) {
+  const lines = await getLines(t);
+  if (!lines) return false;
+  const ti = norm(clean(t.title || ''));
+  const need = g === 'karaoke' ? 3 : 2;
+  if (g === 'karaoke' && lines.length < 8) return false;
+  for (let n = 0; n < 15; n++) {
+    const i = Math.floor(Math.random() * (lines.length - need + 1));
+    const show = [lines[i], lines[i + 1]];
+    if (g === 'lyrics') {
+      if (ti.length >= 4 && show.some(x => norm(x).includes(ti))) continue;
+      const ct = clean(t.title); t.choices = shuffle([ct, ...distractors('title', ct)]); t.show = show; return true;
+    }
+    const ans = lines[i + 2];
+    const others = shuffle(lines.filter((x, k) => Math.abs(k - (i + 2)) > 1 && k !== i && k !== i + 1)).slice(0, 3);
+    if (others.length < 3) return false;
+    t.show = show; t.ans = ans; t.choices = shuffle([ans, ...others]); return true;
+  }
+  return false;
+}
+const lyrHtml = t => `<div class="lyr">${(t.show || []).map(x => '« ' + esc(x) + ' »').join('<br>')}</div>`;
+
 function pickGame(prev) {
   if (S.mode === 'frise') return 'frise';
   let list = S.games;
@@ -392,6 +448,7 @@ function tick() {
 }
 function play() {
   clearInterval(tm);
+  if (LYR(G.game)) return; // jeux de paroles : pas de musique
   if (!A.src.endsWith(G.cur.preview)) A.src = G.cur.preview;
   const { off } = seg();
   const go = () => {
@@ -421,6 +478,11 @@ if (A.remote) {
 const cp = () => G.order ? G.order[G.turn % G.order.length] : G.players[G.turn % G.players.length];
 const tb = p => G.order ? TEAMS[p.team][0] + ' ' : '';
 const plural = n => n > 1 ? 's' : '';
+const foldOpen = {};
+function fold(k, title, list, body) {
+  const sel = S[k].map(i => list[i][0]), on = !!foldOpen[k];
+  return `<button class="fold" data-a="fold" data-k="${k}"><b>${on ? '▾' : '▸'} ${title}</b><span>${sel.length ? esc(sel.join(', ')) : 'Tout'}</span></button>${on ? `<div class="foldbody">${body}</div>` : ''}`;
+}
 function chips(list, key) {
   return list.map((x, i) => `<button class="chip ${S[key].includes(i) ? 'on' : ''}" data-a="tog" data-k="${key}" data-v="${i}">${esc(x[0])}</button>`).join('');
 }
@@ -455,9 +517,9 @@ function renderSetup() {
        <div class="chips">${Object.entries(GAMES).map(([k, g]) => `<button class="chip ${S.games.includes(k) ? 'on' : ''}" data-a="tgame" data-v="${k}">${g.label} · ${g.pts} pt${plural(g.pts)}</button>`).join('')}</div>`}
   <h2>Affichage</h2>
   <div class="chips"><button class="chip ${S.tv ? 'on' : ''}" data-a="tv">🖥 Affichage TV (gros écran, pour la recopie d'écran)</button></div>
-  <h2>Décennies</h2><div class="chips">${chips(DECADES, 'dec')}</div>
-  <h2>Styles</h2><div class="chips">${chips(STYLES, 'style')}</div>
-  <h2>Langues</h2><div class="chips">${chips(LANGS, 'lang')}</div>
+  ${fold('dec', 'Décennies', DECADES, `<div class="chips">${chips(DECADES, 'dec')}</div>`)}
+  ${fold('style', 'Styles', STYLES, `<div class="chips">${chips(STYLES, 'style')}</div>`)}
+  ${fold('lang', 'Langues', LANGS, `<div class="chips">${chips(LANGS, 'lang')}</div>`)}
   <p class="sub" style="margin-top:8px;font-size:13px">Plusieurs choix possibles dans chaque catégorie. Rien de coché = tout.</p>
   <h2>Ou ta propre source</h2>
   <input type="text" id="cu" style="width:100%" placeholder="Lien/ID de playlist Deezer, ou mots-clés" value="${esc(S.custom)}">
@@ -515,7 +577,7 @@ function timelineHtml(p) {
 
 function answersHtml() {
   const g = G.game, c = G.cur;
-  if (g === 'artist' || g === 'title' || g === 'short') return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
+  if (g === 'artist' || g === 'title' || g === 'short' || LYR(g)) return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
   if (g === 'decade') return `<div class="grid2">${DEC_ALL.map(d => `<button class="opt" data-a="pickdec" data-v="${d}">${decLabel(d)}</button>`).join('')}</div>`;
   return `<input type="text" class="yr" id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année" autocomplete="off">
           <button class="big" data-a="guess">Valider</button>`;
@@ -528,10 +590,10 @@ function renderPlay() {
   <p class="sub">${esc(p.name)} · tour ${G.turn + 1} / ${G.total} · ${esc(gameTag())}</p>
   <div class="twocol">
     <div>
-      <div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${G.game === 'short' ? SHORT : S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
+      ${LYR(G.game) ? `<div class="panel now"><div class="note">📝</div>${lyrHtml(G.cur)}</div>` : `<div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${G.game === 'short' ? SHORT : S.dur} s</div><div class="bar"><i id="bar"></i></div></div>`}
       <div class="row" style="margin-top:10px">
-        <button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>
-        ${IS_IOS ? '' : '<button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>'}
+        ${LYR(G.game) ? '' : '<button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>'}
+        ${IS_IOS || LYR(G.game) ? '' : '<button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>'}
         <button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>
       </div>
     </div>
@@ -648,10 +710,15 @@ async function go() {
   try {
     let t = G.next ? await G.next : null; G.next = null;
     if (!t) t = await drawTrack();
-    prepare(t);
+    await setupTrack(t);
     G.cur = t; G.phase = 'play'; render(); play();
     G.next = drawTrack().catch(() => null);
   } catch (e) { G.phase = 'turn'; render(); toast(e.message); }
+}
+
+async function setupTrack(t) {
+  prepare(t);
+  if (LYR(G.game)) { const ok = await prepLyrics(t, G.game); if (!ok) { G.game = 'title'; prepare(t); } }
 }
 
 function finishQuiz(ok, given, diff) {
@@ -661,6 +728,7 @@ function finishQuiz(ok, given, diff) {
 }
 
 const actions = {
+  fold: d => { foldOpen[d.k] = !foldOpen[d.k]; render(); },
   set: d => { S[d.k] = isNaN(d.v) ? d.v : +d.v; render(); },
   tog: d => {
     const a = S[d.k], v = +d.v, i = a.indexOf(v);
@@ -683,7 +751,7 @@ const actions = {
   replay: () => play(),
   skip: async () => {
     stopAudio(); toast('Nouveau titre…');
-    try { const t = await drawTrack(); prepare(t); G.cur = t; render(); play(); } catch (e) { toast(e.message); }
+    try { const t = await drawTrack(); await setupTrack(t); G.cur = t; render(); play(); } catch (e) { toast(e.message); }
   },
   place: d => {
     const p = cp(), i = +d.i, tl = tlOf(p), y = G.cur.year;
@@ -695,7 +763,7 @@ const actions = {
   },
   pick: d => {
     const v = G.cur.choices[+d.v];
-    const right = G.game === 'artist' ? G.cur.artist : clean(G.cur.title); // titre pour « Titre » et « Extrait court »
+    const right = G.game === 'artist' ? G.cur.artist : G.game === 'karaoke' ? G.cur.ans : clean(G.cur.title); // titre pour « Titre » et « Extrait court »
     finishQuiz(norm(v) === norm(right), v);
   },
   pickdec: d => finishQuiz(+d.v === decadeOf(G.cur.year), decLabel(+d.v)),
@@ -763,7 +831,7 @@ async function logEvt(o) {
   } catch (e) {}
 }
 
-const BUILD = 'F92AF7B1CC78';
+const BUILD = '355E04CFA483';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
