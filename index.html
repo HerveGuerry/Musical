@@ -149,7 +149,7 @@ body.tv #hb{display:none}
 <h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
 <h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
 <h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
-<h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
+<h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
 const $ = s => document.querySelector(s);
@@ -438,6 +438,7 @@ function renderSetup() {
   app.innerHTML = `
   <h1>🎵 Quiz musical</h1>
   <p class="sub">Écoute, devine, marque des points.</p>
+  <p class="sub" style="font-size:12px">ℹ️ Cette appli enregistre prénoms, date et ville approximative pour le suivi du jeu.</p>
   <h2>Joueurs</h2>
   <div>${players.map((n, i) => `<span class="pl">${S.teams ? `<button data-a="tm" data-i="${i}">${TEAMS[teamOf(n, i)][0]}</button>` : ''}${esc(n)}<button data-a="delp" data-i="${i}">✕</button></span>`).join('')}</div>
   <div class="row"><input type="text" id="pn" placeholder="Prénom du joueur" maxlength="20" autocomplete="off"><button data-a="addp">Ajouter</button></div>
@@ -617,6 +618,7 @@ async function start() {
   if (!players.length) return toast('Ajoute au moins un joueur');
   if (S.mode === 'quiz' && !S.games.length) return toast('Coche au moins un jeu');
   used = new Set();
+  logEvt({ event: 'partie lancée', name: players.join(', '), players: players.length });
   G = { phase: 'loading', msg: 'Recherche des titres…' }; render();
   try {
     pool = await buildPool();
@@ -741,7 +743,27 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = '8A138B4D60C3';
+/* ---------- Suivi du jeu : prénoms, date, ville approximative (voir l'aide) ---------- */
+const LOG_URL = 'https://script.google.com/macros/s/AKfycbxXaW-yQAUrkX1NtJ6_s9LoHmqloGnCa5Kk4Nx6twJdWP9BsFMyCkUc7C7Lyq-KAVnAHA/exec';
+const LOG_VERSION = 'Simple';
+let geoInfo = null;
+async function getGeo() {
+  if (geoInfo) return geoInfo;
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch('https://ipapi.co/json/', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(to);
+    const j = await r.json(); geoInfo = { city: j.city || '', country: j.country_name || '' };
+  } catch (e) { geoInfo = { city: '', country: '' }; }
+  return geoInfo;
+}
+async function logEvt(o) {
+  try {
+    const g = await getGeo();
+    fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ version: LOG_VERSION, name: '', room: '', players: '', ...o, ...g }) }).catch(() => {});
+  } catch (e) {}
+}
+
+const BUILD = 'F92AF7B1CC78';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
