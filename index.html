@@ -149,7 +149,7 @@ body.tv #hb{display:none}
 <h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
 <h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
 <h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
-<h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
+<h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
 const $ = s => document.querySelector(s);
@@ -184,15 +184,24 @@ const GAMES = {
   decade: { label: 'Décennie', pts: 1, q: 'De quelle décennie est ce titre ?' },
   y4:     { label: 'Année ±4 ans', pts: 1, q: 'En quelle année ? (à 4 ans près)' },
   y2:     { label: 'Année ±2 ans', pts: 2, q: 'En quelle année ? (à 2 ans près)' },
-  y0:     { label: 'Année exacte', pts: 3, q: 'En quelle année exactement ?' }
+  y0:     { label: 'Année exacte', pts: 3, q: 'En quelle année exactement ?' },
+  short:  { label: 'Extrait court', pts: 2, q: 'Quel est le titre ? (écoute très courte)' }
 };
+const SHORT = 4; // secondes d'écoute pour « Extrait court »
+const TEAMS = [['🔵', 'Bleus'], ['🔴', 'Rouges']];
 const TOL = { y4: 4, y2: 2, y0: 0 };
 
-let S = { tv: false, mode: 'frise', games: ['artist', 'title', 'decade'], rounds: 5, dur: 20, style: [], lang: [], dec: [], custom: '' };
+let S = { teams: false, tv: false, mode: 'frise', games: ['artist', 'title', 'decade'], rounds: 5, dur: 20, style: [], lang: [], dec: [], custom: '' };
 let players = [];
 try { players = JSON.parse(localStorage.getItem('hm_players') || '[]'); } catch (e) {}
 try { S.tv = localStorage.getItem('hm_tv') === '1'; } catch (e) {}
 document.body.classList.toggle('tv', !!S.tv);
+let teamMap = {};
+try { teamMap = JSON.parse(localStorage.getItem('hm_teams') || '{}'); } catch (e) {}
+const teamOf = (n, i) => (teamMap[n] === 0 || teamMap[n] === 1) ? teamMap[n] : i % 2;
+const saveTeams = () => { try { localStorage.setItem('hm_teams', JSON.stringify(teamMap)); } catch (e) {} };
+const tlOf = p => G.order ? G.teamTl[p.team] : p.timeline;
+const teamScore = t => G.players.filter(p => p.team === t).reduce((a, p) => a + p.score, 0);
 const savePlayers = () => { try { localStorage.setItem('hm_players', JSON.stringify(players)); } catch (e) {} };
 let G = null, pool = [], allTracks = [], used = new Set(), tm = null;
 
@@ -290,6 +299,7 @@ async function mbGet(path) {
   return null;
 }
 const yearsOf = list => (list || []).map(x => +String(x['first-release-date'] || '').slice(0, 4)).filter(y => y >= 1900);
+const RERECORD = /remaster|re-?record|re-?issue|nouvelle|new version|version|\b20[0-2]\d\b|anniversary|deluxe|edit|mix|stereo|mono|acoustic|acoustique|unplugged/i;
 const BAD_VERSION = /live|remix|demo|karaoke|instrumental|tribute|cover|medley/i;
 async function origYear(d) {
   const title = clean(d.title_short || d.title || ''), artist = (d.artist && d.artist.name) || '';
@@ -300,6 +310,8 @@ async function origYear(d) {
       const ok = (j.recordings || []).filter(r => {
         if (norm(clean(r.title || '')) !== norm(title)) return false;
         if (BAD_VERSION.test(r.disambiguation || '') || BAD_VERSION.test(r.title || '')) return false;
+        const extra = ((r.title || '').replace(clean(r.title || ''), '') + ' ' + (r.disambiguation || '')).toLowerCase();
+        if (RERECORD.test(extra)) return false; // version re-enregistrée / remasterisée : pas la sortie d'origine
         return (r['artist-credit'] || []).some(c => {
           const n = norm(c.name || (c.artist && c.artist.name) || ''), a = norm(artist);
           return n && (n.includes(a) || a.includes(n));
@@ -356,7 +368,8 @@ function distractors(field, correct) {
 }
 function prepare(t) {
   if (G.game === 'artist') t.choices = shuffle([t.artist, ...distractors('artist', t.artist)]);
-  if (G.game === 'title') { const ct = clean(t.title); t.choices = shuffle([ct, ...distractors('title', ct)]); }
+  if (G.game === 'title' || G.game === 'short') { const ct = clean(t.title); t.choices = shuffle([ct, ...distractors('title', ct)]); }
+  if (G.game === 'short') t.off = 2 + Math.floor(Math.random() * 20);
 }
 function pickGame(prev) {
   if (S.mode === 'frise') return 'frise';
@@ -368,20 +381,26 @@ function pickGame(prev) {
 /* ---------- Audio / TV ---------- */
 function unlockAudio() { A.src = SILENT; const p = A.play(); if (p && p.catch) p.catch(() => {}); }
 function stopAudio() { clearInterval(tm); A.pause(); }
+const seg = () => G.game === 'short' ? { off: (G.cur && G.cur.off) || 0, len: SHORT } : { off: 0, len: S.dur };
 function tick() {
-  const r = Math.max(0, S.dur - A.currentTime);
+  const { off, len } = seg();
+  const el = Math.max(0, A.currentTime - off), r = Math.max(0, len - el);
   const cd = $('#cd'), bar = $('#bar');
   if (cd) cd.textContent = Math.ceil(r) + ' s';
-  if (bar) bar.style.width = (100 * (1 - r / S.dur)) + '%';
-  if (A.currentTime >= S.dur || A.ended) { A.pause(); clearInterval(tm); if (cd) cd.textContent = 'Terminé'; }
+  if (bar) bar.style.width = (100 * (1 - r / len)) + '%';
+  if (el >= len || A.ended) { A.pause(); clearInterval(tm); if (cd) cd.textContent = 'Terminé'; }
 }
 function play() {
   clearInterval(tm);
   if (!A.src.endsWith(G.cur.preview)) A.src = G.cur.preview;
-  A.currentTime = 0;
-  const p = A.play();
-  if (p && p.catch) p.catch(() => toast('Appuie sur « Réécouter » pour lancer le son'));
-  tm = setInterval(tick, 200);
+  const { off } = seg();
+  const go = () => {
+    try { A.currentTime = off; } catch (e) {}
+    const p = A.play();
+    if (p && p.catch) p.catch(() => toast('Appuie sur « Réécouter » pour lancer le son'));
+    tm = setInterval(tick, 200);
+  };
+  if (A.readyState >= 1) go(); else A.addEventListener('loadedmetadata', go, { once: true });
 }
 function castTV() {
   if (!A.src) A.src = SILENT;
@@ -399,7 +418,8 @@ if (A.remote) {
 }
 
 /* ---------- Rendu ---------- */
-const cp = () => G.players[G.turn % G.players.length];
+const cp = () => G.order ? G.order[G.turn % G.order.length] : G.players[G.turn % G.players.length];
+const tb = p => G.order ? TEAMS[p.team][0] + ' ' : '';
 const plural = n => n > 1 ? 's' : '';
 function chips(list, key) {
   return list.map((x, i) => `<button class="chip ${S[key].includes(i) ? 'on' : ''}" data-a="tog" data-k="${key}" data-v="${i}">${esc(x[0])}</button>`).join('');
@@ -419,8 +439,10 @@ function renderSetup() {
   <h1>🎵 Quiz musical</h1>
   <p class="sub">Écoute, devine, marque des points.</p>
   <h2>Joueurs</h2>
-  <div>${players.map((n, i) => `<span class="pl">${esc(n)}<button data-a="delp" data-i="${i}">✕</button></span>`).join('')}</div>
+  <div>${players.map((n, i) => `<span class="pl">${S.teams ? `<button data-a="tm" data-i="${i}">${TEAMS[teamOf(n, i)][0]}</button>` : ''}${esc(n)}<button data-a="delp" data-i="${i}">✕</button></span>`).join('')}</div>
   <div class="row"><input type="text" id="pn" placeholder="Prénom du joueur" maxlength="20" autocomplete="off"><button data-a="addp">Ajouter</button></div>
+  <div class="chips" style="margin-top:6px"><button class="chip ${S.teams ? 'on' : ''}" data-a="teams">👥 Jouer en équipes (Bleus contre Rouges)</button></div>
+  ${S.teams ? `<p class="sub" style="margin-top:6px;font-size:13px">Touche la pastille 🔵/🔴 d'un joueur pour changer son équipe. Les équipes jouent à tour de rôle et mettent leurs points en commun (en mode Frise, la frise est commune à l'équipe).</p>` : ''}
   <h2>Mode de jeu</h2>
   <div class="chips">
     <button class="chip ${S.mode === 'frise' ? 'on' : ''}" data-a="set" data-k="mode" data-v="frise">Frise</button>
@@ -448,9 +470,14 @@ function renderLoading() {
   app.innerHTML = `<div class="now"><div class="spin"></div><p>${esc(G.msg || 'Chargement…')}</p></div>`;
 }
 
+function teamPanel() {
+  if (!G.order) return '';
+  const sc = [0, 1].map(t => teamScore(t)), max = Math.max(1, ...sc);
+  return `<div class="panel">${[0, 1].map(t => `<div class="score"><span>${TEAMS[t][0]} ${TEAMS[t][1]}</span><i class="sb"><u style="width:${Math.round(100 * sc[t] / max)}%"></u></i><b>${sc[t]} pt${plural(sc[t])}</b></div>`).join('')}</div>`;
+}
 function scoreboard() {
   const max = Math.max(1, ...G.players.map(p => p.score));
-  return `<div class="panel">${G.players.map(p => `<div class="score"><span>${esc(p.name)}</span><i class="sb"><u style="width:${Math.round(100 * p.score / max)}%"></u></i><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>`;
+  return teamPanel() + `<div class="panel">${G.players.map(p => `<div class="score"><span>${tb(p)}${esc(p.name)}</span><i class="sb"><u style="width:${Math.round(100 * p.score / max)}%"></u></i><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>`;
 }
 
 function gameTag() {
@@ -466,7 +493,7 @@ function renderTurn() {
     <div>
       <p class="sub">Tour ${G.turn + 1} / ${G.total}</p>
       <h1>À ${esc(p.name)} de jouer</h1>
-      <p><span class="tag">🎲 ${esc(gameTag())}</span></p>
+      <p><span class="tag">🎲 ${esc(gameTag())}</span>${G.order ? ` <span class="tag">${TEAMS[p.team][0]} ${TEAMS[p.team][1]}</span>` : ''}</p>
     </div>
     <div>${scoreboard()}</div>
   </div>
@@ -475,7 +502,7 @@ function renderTurn() {
 }
 
 function timelineHtml(p) {
-  const tl = p.timeline; let h = '';
+  const tl = tlOf(p); let h = '';
   for (let i = 0; i <= tl.length; i++) {
     const prev = tl[i - 1], nx = tl[i];
     const label = !prev ? `Avant ${nx.year}` : !nx ? `Après ${prev.year}` : `Entre ${prev.year} et ${nx.year}`;
@@ -487,7 +514,7 @@ function timelineHtml(p) {
 
 function answersHtml() {
   const g = G.game, c = G.cur;
-  if (g === 'artist' || g === 'title') return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
+  if (g === 'artist' || g === 'title' || g === 'short') return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
   if (g === 'decade') return `<div class="grid2">${DEC_ALL.map(d => `<button class="opt" data-a="pickdec" data-v="${d}">${decLabel(d)}</button>`).join('')}</div>`;
   return `<input type="text" class="yr" id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année" autocomplete="off">
           <button class="big" data-a="guess">Valider</button>`;
@@ -500,7 +527,7 @@ function renderPlay() {
   <p class="sub">${esc(p.name)} · tour ${G.turn + 1} / ${G.total} · ${esc(gameTag())}</p>
   <div class="twocol">
     <div>
-      <div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
+      <div class="panel now"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cd" class="cd">${G.game === 'short' ? SHORT : S.dur} s</div><div class="bar"><i id="bar"></i></div></div>
       <div class="row" style="margin-top:10px">
         <button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>
         ${IS_IOS ? '' : '<button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>'}
@@ -572,8 +599,9 @@ function renderEnd() {
   <div class="twocol endscr">
     <div>
       <h1>🏆 Fin de partie</h1>
-      <p class="sub">Bravo ${esc(r[0].name)} !</p>
-      <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
+      <p class="sub">${G.order ? (teamScore(0) === teamScore(1) ? 'Égalité parfaite entre les équipes !' : 'Victoire des ' + TEAMS[teamScore(0) > teamScore(1) ? 0 : 1][0] + ' ' + TEAMS[teamScore(0) > teamScore(1) ? 0 : 1][1] + ' !') : 'Bravo ' + esc(r[0].name) + ' !'}</p>
+      ${teamPanel()}
+      <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${tb(p)}${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="big" data-a="start">🔁 Rejouer</button><button class="big ghost" data-a="quit">Menu</button></div>
     </div>
     <div>
@@ -593,12 +621,20 @@ async function start() {
   try {
     pool = await buildPool();
     if (pool.length < 20) throw new Error('Trop peu de titres trouvés : change de catégorie');
-    const pl = players.map(n => ({ name: n, score: 0, timeline: [] }));
-    G = { phase: 'loading', msg: 'Préparation…', players: pl, turn: 0, total: S.rounds * pl.length, next: null, log: [], game: pickGame(null) };
+    const pl = players.map((n, i) => ({ name: n, score: 0, timeline: [], team: teamOf(n, i) }));
+    let order = null;
+    if (S.teams) {
+      const A_ = pl.filter(p => p.team === 0), B_ = pl.filter(p => p.team === 1);
+      if (!A_.length || !B_.length) throw new Error('Il faut au moins un joueur dans chaque équipe');
+      order = [];
+      for (let k = 0; k < Math.max(A_.length, B_.length); k++) order.push(A_[k % A_.length], B_[k % B_.length]);
+    }
+    G = { phase: 'loading', msg: 'Préparation…', players: pl, order, teamTl: [[], []], turn: 0, total: S.rounds * (order ? order.length : pl.length), next: null, log: [], game: pickGame(null) };
     render();
     if (S.mode === 'frise') {
       G.msg = 'Distribution des cartes de départ…'; render();
-      for (const p of pl) { const t = await drawTrack(); p.timeline.push({ year: t.year, title: t.title, artist: t.artist }); }
+      if (order) { for (const tl of G.teamTl) { const t = await drawTrack(); tl.push({ year: t.year, title: t.title, artist: t.artist }); } }
+      else for (const p of pl) { const t = await drawTrack(); p.timeline.push({ year: t.year, title: t.title, artist: t.artist }); }
     }
     G.phase = 'turn'; render();
   } catch (e) { G = null; render(); toast(e.message); }
@@ -648,7 +684,7 @@ const actions = {
     try { const t = await drawTrack(); prepare(t); G.cur = t; render(); play(); } catch (e) { toast(e.message); }
   },
   place: d => {
-    const p = cp(), i = +d.i, tl = p.timeline, y = G.cur.year;
+    const p = cp(), i = +d.i, tl = tlOf(p), y = G.cur.year;
     const prev = tl[i - 1], nx = tl[i];
     const ok = (!prev || prev.year <= y) && (!nx || y <= nx.year);
     G.res = { ok, pts: ok ? 1 : 0, i }; G.bt = false; G.ba = false; G.doubt = false; G.shown = false;
@@ -657,7 +693,7 @@ const actions = {
   },
   pick: d => {
     const v = G.cur.choices[+d.v];
-    const right = G.game === 'artist' ? G.cur.artist : clean(G.cur.title);
+    const right = G.game === 'artist' ? G.cur.artist : clean(G.cur.title); // titre pour « Titre » et « Extrait court »
     finishQuiz(norm(v) === norm(right), v);
   },
   pickdec: d => finishQuiz(+d.v === decadeOf(G.cur.year), decLabel(+d.v)),
@@ -667,6 +703,8 @@ const actions = {
     const diff = Math.abs(v - G.cur.year);
     finishQuiz(diff <= TOL[G.game], String(v), diff);
   },
+  teams: () => { S.teams = !S.teams; render(); },
+  tm: d => { const n = players[+d.i]; teamMap[n] = 1 - teamOf(n, +d.i); saveTeams(); render(); },
   tv: () => {
     S.tv = !S.tv;
     try { localStorage.setItem('hm_tv', S.tv ? '1' : '0'); } catch (e) {}
@@ -678,7 +716,7 @@ const actions = {
   next: () => {
     const p = cp();
     let pts = G.game === 'frise' ? (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0) : G.res.pts;
-    if (G.doubt) { pts = 0; if (G.game === 'frise' && G.res.ok) p.timeline.splice(G.res.i, 1); }
+    if (G.doubt) { pts = 0; if (G.game === 'frise' && G.res.ok) tlOf(p).splice(G.res.i, 1); }
     p.score += pts;
     G.log.push({ doubt: G.doubt, name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
     G.turn++; stopAudio();
@@ -703,7 +741,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par la date de publication. Au lancement (et au retour
    dans l'appli, hors partie en cours), on compare avec la version en ligne et on recharge. */
-const BUILD = '2A364A743304';
+const BUILD = '8A138B4D60C3';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
