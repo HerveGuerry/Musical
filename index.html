@@ -46,6 +46,7 @@ input.yr{width:100%;font-size:36px;text-align:center;font-weight:700}
 .card b{font-size:20px;color:var(--acc2)}
 .card span{color:var(--mut);font-size:14px}
 .year{font-size:64px;font-weight:800;text-align:center;line-height:1}
+.year.ans{font-size:clamp(30px,9vw,52px);line-height:1.15}
 .res{text-align:center;font-size:20px;font-weight:700;margin-bottom:8px}
 .res.ok{color:var(--ok)}.res.ko{color:var(--ko)}
 .tg{width:100%;text-align:left;margin-top:8px}
@@ -92,6 +93,7 @@ body.tv .card{font-size:calc(var(--u)*3.6)}
 body.tv .card b{font-size:calc(var(--u)*5)}
 body.tv .slot{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*2.2)}
 body.tv .year{font-size:calc(var(--u)*26)}
+body.tv .year.ans{font-size:calc(var(--u)*11)}
 body.tv .res{font-size:calc(var(--u)*7)}
 body.tv .tg{font-size:calc(var(--u)*3.8)}
 body.tv .cov{width:calc(var(--u)*44)}
@@ -155,7 +157,7 @@ body.tv .lyr{font-size:calc(var(--u)*5.2)}
 <h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
 <h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
 <h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
-<h3>Paroles (Paroles → titre, Karaoké muet)</h3><ul><li>Deux jeux du Quiz mix, <b>2 pts</b> chacun, sans musique : l'appli affiche 2 lignes de paroles. <b>Paroles → titre</b> : retrouve la chanson. <b>Karaoké muet</b> : retrouve la ligne qui suit.</li><li>Les paroles viennent d'un service gratuit (LRCLIB). Si une chanson n'en a pas, le jeu se transforme automatiquement en jeu « Titre » pour ce tour.</li></ul><h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
+<h3>Paroles (Paroles → titre, Karaoké muet)</h3><ul><li>Deux jeux du Quiz mix, <b>2 pts</b> chacun, sans musique : l'appli affiche 2 lignes de paroles. <b>Paroles → titre</b> : retrouve la chanson. <b>Karaoké muet</b> : retrouve la ligne qui suit.</li><li>Les paroles viennent d'un service gratuit (LRCLIB). Si une chanson n'en a pas, le jeu se transforme automatiquement en jeu « Titre » pour ce tour.</li></ul><h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Thèmes cachés (mode de jeu à part)</h3><ul><li>Choisis « 🎭 Thèmes cachés » comme mode de jeu. Chaque <b>Set</b> a un thème (villes, animaux, couleurs, métiers, prénoms, BO de films…) et <b>7 extraits</b> : chacun cache une réponse de ce thème.</li><li>À chaque tour, le joueur écoute et choisit parmi <b>4 propositions</b> du même thème (2 pts). À la révélation, l'indice explique le lien avec la chanson.</li><li>À la fin d'un Set, le joueur ou l'équipe qui a le plus de points gagne la carte du thème. Tu peux choisir les thèmes et le nombre de Sets (1 à 4).</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr><tr><td>Thème caché</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
 const $ = s => document.querySelector(s);
@@ -193,13 +195,15 @@ const GAMES = {
   y0:     { label: 'Année exacte', pts: 3, q: 'En quelle année exactement ?' },
   short:  { label: 'Extrait court', pts: 2, q: 'Quel est le titre ? (écoute très courte)' },
   lyrics: { label: 'Paroles → titre', pts: 2, q: 'De quelle chanson viennent ces paroles ?' },
-  karaoke: { label: 'Karaoké muet', pts: 2, q: 'Quelle est la ligne suivante ?' }
+  karaoke: { label: 'Karaoké muet', pts: 2, q: 'Quelle est la ligne suivante ?' },
+  theme:  { label: 'Thème caché', pts: 2, q: 'Quelle est la réponse cachée ?' }
 };
+const CH = g => g === 'artist' || g === 'title' || g === 'short' || g === 'theme' || g === 'lyrics' || g === 'karaoke';
 const SHORT = 4; // secondes d'écoute pour « Extrait court »
 const TEAMS = [['🔵', 'Bleus'], ['🔴', 'Rouges']];
 const TOL = { y4: 4, y2: 2, y0: 0 };
 
-let S = { teams: false, tv: false, mode: 'frise', games: ['artist', 'title', 'decade'], rounds: 5, dur: 20, style: [], lang: [], dec: [], custom: '' };
+let S = { themes: [], sets: 2, teams: false, tv: false, mode: 'frise', games: ['artist', 'title', 'decade'], rounds: 5, dur: 20, style: [], lang: [], dec: [], custom: '' };
 let players = [];
 try { players = JSON.parse(localStorage.getItem('hm_players') || '[]'); } catch (e) {}
 try { S.tv = localStorage.getItem('hm_tv') === '1'; } catch (e) {}
@@ -428,11 +432,82 @@ async function prepLyrics(t, g) {
 const lyrHtml = t => `<div class="lyr">${(t.show || []).map(x => '« ' + esc(x) + ' »').join('<br>')}</div>`;
 
 function pickGame(prev) {
+  if (S.mode === 'theme') return 'theme';
   if (S.mode === 'frise') return 'frise';
   let list = S.games;
   if (list.length > 1 && prev) list = list.filter(g => g !== prev);
   return list[Math.floor(Math.random() * list.length)];
 }
+
+/* ---------- Thèmes cachés (façon DJ Set) : 18 thèmes × 7 chansons ----------
+   Chaque Set = un thème. Les 7 extraits cachent chacun une réponse du thème ; on choisit parmi 4 propositions du même thème. */
+const THEMES = [["🏅 Sports","Quel sport se cache derrière cette chanson ?",[["Surfin' U.S.A.","The Beach Boys","Surf","titre"],["Saga Africa","Yannick Noah","Tennis","l'artiste, vainqueur de Roland-Garros 1983"],["La Bicyclette","Yves Montand","Cyclisme","titre"],["Chariots of Fire","Vangelis","Athlétisme","film, JO"],["Ramenez la coupe à la maison","Vegedream","Football","Coupe du monde 2018"],["Space Jam","Quad City DJ's","Basket-ball","film avec Michael Jordan"],["Eye of the Tiger","Survivor","Boxe","film Rocky III"]],"Sports"],["🏙️ Villes","Quelle ville se cache derrière cette chanson ?",[["Les Champs-Élysées","Joe Dassin","Paris","l'avenue"],["Amsterdam","Jacques Brel","Amsterdam","titre"],["San Francisco","Scott McKenzie","San Francisco","Summer of Love"],["New York, New York","Frank Sinatra","New York","titre"],["London Calling","The Clash","Londres","titre"],["Viva Las Vegas","Elvis Presley","Las Vegas","titre"],["Nantes","Barbara","Nantes","titre"]],"Villes"],["🌍 Pays & régions","Quel pays ou quelle région ?",[["Born in the U.S.A.","Bruce Springsteen","États-Unis","titre"],["Les Lacs du Connemara","Michel Sardou","Irlande","région de l'ouest"],["Back in the U.S.S.R.","The Beatles","URSS / Russie","titre"],["Africa","Toto","Afrique","titre"],["Cuba","Gibson Brothers","Cuba","titre"],["La Tribu de Dana","Manau","Bretagne","univers celtique"],["Hexagone","Renaud","France","surnom du pays"]],"Pays & régions"],["🧑‍🔧 Métiers","Quel métier se cache derrière cette chanson ?",[["Please Mr. Postman","The Marvelettes","Facteur","titre"],["Taxman","The Beatles","Percepteur / impôts","titre"],["Paperback Writer","The Beatles","Écrivain","titre"],["Private Dancer","Tina Turner","Danseuse","titre"],["Santiano","Hugues Aufray","Marin","chant de marins"],["Le Poinçonneur des Lilas","Serge Gainsbourg","Poinçonneur","métro"],["Working Class Hero","John Lennon","Ouvrier","titre"]],"Métiers"],["🐾 Animaux","Quel animal se cache derrière cette chanson ?",[["Black Dog","Led Zeppelin","Chien","titre"],["L'Aigle noir","Barbara","Aigle","titre"],["La Corrida","Francis Cabrel","Taureau","tauromachie"],["Crocodile Rock","Elton John","Crocodile","titre"],["Le lion est mort ce soir","Pow Wow","Lion","titre"],["Le Gorille","Georges Brassens","Gorille","titre"],["Le Petit Cheval","Georges Brassens","Cheval","titre"]],"Animaux"],["🎨 Couleurs","Quelle couleur ?",[["La Vie en rose","Édith Piaf","Rose",""],["Yellow","Coldplay","Jaune",""],["Lady in Red","Chris de Burgh","Rouge",""],["Blue Monday","New Order","Bleu",""],["Paint It Black","The Rolling Stones","Noir",""],["White Christmas","Bing Crosby","Blanc",""],["Purple Rain","Prince","Violet",""]],"Couleurs"],["🍽️ Nourriture & boissons","Quel aliment ou quelle boisson ?",[["Banana Split","Lio","Banane",""],["Red Red Wine","UB40","Vin",""],["Cheeseburger in Paradise","Jimmy Buffett","Cheeseburger",""],["Strawberry Fields Forever","The Beatles","Fraise",""],["Du rhum, des femmes","Soldat Louis","Rhum",""],["Les Sucettes","France Gall","Sucette / bonbon",""],["Champagne","Jacques Higelin","Champagne",""]],"Nourriture & boissons"],["🪪 Prénoms","Quel prénom ?",[["Jolene","Dolly Parton","Jolene",""],["Michelle","The Beatles","Michelle",""],["Caroline","MC Solaar","Caroline",""],["Billie Jean","Michael Jackson","Billie Jean",""],["Angie","The Rolling Stones","Angie",""],["Roxanne","The Police","Roxanne",""],["Alexandrie Alexandra","Claude François","Alexandra",""]],"Prénoms"],["⛅ Météo & saisons","Quel élément météo ou quelle saison ?",[["Singin' in the Rain","Gene Kelly","Pluie",""],["Here Comes the Sun","The Beatles","Soleil",""],["L'Été indien","Joe Dassin","Été",""],["Le Vent nous portera","Noir Désir","Vent",""],["Tombe la neige","Salvatore Adamo","Neige",""],["L'Orage","Georges Brassens","Orage",""],["Les Feuilles mortes","Yves Montand","Automne","paroles"]],"Météo & saisons"],["🚗 Transports","Quel moyen de transport ?",[["Yellow Submarine","The Beatles","Sous-marin",""],["Drive My Car","The Beatles","Voiture",""],["Leaving on a Jet Plane","John Denver","Avion",""],["Last Train to Clarksville","The Monkees","Train",""],["Sailing","Rod Stewart","Bateau",""],["Born to Be Wild","Steppenwolf","Moto","film Easy Rider"],["Big Yellow Taxi","Joni Mitchell","Taxi",""]],"Transports"],["🖐️ Parties du corps","Quelle partie du corps ?",[["Les Yeux revolver","Marc Lavoine","Yeux",""],["Hips Don't Lie","Shakira","Hanches",""],["Footloose","Kenny Loggins","Pieds",""],["Les Mains d'or","Bernard Lavilliers","Mains",""],["Heart of Glass","Blondie","Cœur",""],["Head Over Heels","Tears for Fears","Tête",""],["Lips Are Movin","Meghan Trainor","Lèvres",""]],"Parties du corps"],["📅 Jours, mois & moments","Quel jour, mois ou moment ?",[["Le Lundi au soleil","Claude François","Lundi",""],["Sunday Bloody Sunday","U2","Dimanche",""],["September","Earth, Wind & Fire","Septembre",""],["Friday I'm in Love","The Cure","Vendredi",""],["November Rain","Guns N' Roses","Novembre",""],["La Nuit je mens","Alain Bashung","Nuit",""],["Midnight City","M83","Minuit",""]],"Jours, mois & moments"],["🔢 Chiffres","Quel nombre ?",[["99 Luftballons","Nena","99",""],["Mambo No. 5","Lou Bega","5",""],["1973","James Blunt","1973",""],["Trois nuits par semaine","Indochine","3",""],["Seven Nation Army","The White Stripes","7",""],["Deux enfants au soleil","Jean Ferrat","2",""],["Eight Days a Week","The Beatles","8",""]],"Chiffres"],["👗 Vêtements","Quel vêtement ou accessoire ?",[["Blue Suede Shoes","Elvis Presley","Chaussures",""],["Pull marine","Isabelle Adjani","Pull",""],["Sunglasses at Night","Corey Hart","Lunettes de soleil",""],["La Robe et l'Échelle","Francis Cabrel","Robe",""],["Jeans On","David Dundas","Jean",""],["These Boots Are Made for Walkin'","Nancy Sinatra","Bottes",""],["Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini","Brian Hyland","Bikini",""]],"Vêtements"],["🎬 Cinéma & séries (BO)","De quel film ou quelle série vient cette chanson ?",[["My Heart Will Go On","Céline Dion","Titanic",""],["I Will Always Love You","Whitney Houston","Bodyguard",""],["Ghostbusters","Ray Parker Jr.","S.O.S. Fantômes",""],["Stayin' Alive","Bee Gees","La Fièvre du samedi soir",""],["I'll Be There for You","The Rembrandts","Friends",""],["Skyfall","Adele","James Bond",""],["Circle of Life","Elton John","Le Roi Lion",""]],"Cinéma & séries (BO)"],["🎷 Instruments","Quel instrument ?",[["Piano Man","Billy Joel","Piano",""],["Careless Whisper","George Michael","Saxophone","le célèbre riff"],["L'Accordéoniste","Édith Piaf","Accordéon",""],["Dueling Banjos","Eric Weissberg","Banjo",""],["Mandolin Wind","Rod Stewart","Mandoline",""],["The Devil Went Down to Georgia","Charlie Daniels Band","Violon","fiddle"],["The Little Drummer Boy","Harry Simeone Chorale","Tambour",""]],"Instruments"],["🎉 Fêtes & événements","Quelle fête ou quel événement ?",[["Last Christmas","Wham!","Noël",""],["Happy Birthday","Stevie Wonder","Anniversaire",""],["Happy New Year","ABBA","Nouvel An",""],["Marry You","Bruno Mars","Mariage",""],["My Funny Valentine","Chet Baker","Saint-Valentin",""],["Monster Mash","Bobby \"Boris\" Pickett","Halloween",""],["Celebration","Kool & The Gang","Fête",""]],"Fêtes & événements"],["🌿 Éléments & nature","Quel élément de la nature ?",[["Smoke on the Water","Deep Purple","Eau",""],["Ring of Fire","Johnny Cash","Feu",""],["Earth Song","Michael Jackson","Terre",""],["Fly Me to the Moon","Frank Sinatra","Lune",""],["La Mer","Charles Trenet","Mer",""],["La Montagne","Jean Ferrat","Montagne",""],["Desert Rose","Sting","Désert",""]],"Éléments & nature"]];
+const nz = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const nzt = s => nz(s).split(' ').filter(x => x.length >= 2);
+function artistOk(got, want) {
+  const g = nz(got || ''), w = nz(want);
+  if (!g) return false;
+  if (g.includes(w) || (g.length >= 4 && w.includes(g))) return true;
+  const wt = nzt(want), gt = new Set(nzt(got));
+  if (!wt.length) return false;
+  const need = wt.length === 1 ? 1 : Math.max(2, Math.ceil(wt.length * 0.6));
+  return wt.filter(x => gt.has(x)).length >= need;
+}
+function titleOk(got, want) {
+  const g = nz(got || ''), w = nz(want);
+  if (!g) return false;
+  if (g === w || g.includes(w) || (g.length >= 4 && w.includes(g))) return true;
+  const wt = w.split(' ').filter(x => x.length > 2), gt = new Set(g.split(' '));
+  return wt.length >= 2 && wt.filter(x => gt.has(x)).length / wt.length >= 0.7;
+}
+const BADV = /\b(live|remix|demo|karaoke|karaok[eé]|instrumental|tribute|cover|medley)\b/i;
+async function searchDz(title, artist) {
+  const cl = s => String(s).replace(/"/g, ' ');
+  const tries = [{ q: 'track:"' + cl(title) + '" artist:"' + cl(artist) + '"' }, { q: cl(title) + ' ' + cl(artist) }];
+  const skipBad = !BADV.test(title);
+  for (const p of tries) {
+    try {
+      const r = await dz('/search', { ...p, limit: 25 });
+      const list = (r.data || []).filter(x => x && x.preview && x.readable !== false && artistOk(x.artist && x.artist.name, artist) && titleOk(x.title_short || x.title, title) && !(skipBad && BADV.test((x.title || '') + ' ' + ((x.album && x.album.title) || ''))));
+      if (list.length) {
+        const k = x => COMPIL.test((x.album && x.album.title) || '') ? 1 : 0;
+        return list.map((x, i) => [k(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
+      }
+    } catch (e) { /* essai suivant */ }
+  }
+  return null;
+}
+async function resolveThemeSong(q) {
+  const th = THEMES[q.ti], ans = q.s[2], hint = q.s[3];
+  const x = await searchDz(q.s[0], q.s[1]);
+  if (!x) return null;
+  const others = shuffle(th[2].map(s => s[2]).filter(a => nz(a) !== nz(ans))).slice(0, 3);
+  return { id: x.id, title: x.title_short || x.title, artist: x.artist.name, year: '', preview: x.preview, cover: (x.album && (x.album.cover_big || x.album.cover_medium)) || '',
+    ans, hint, choices: shuffle([ans, ...others]), q, th: q.ti, thLabel: th[0], k: q.k, of: q.of, set: q.set, sets: q.sets,
+    label: 'Set ' + q.set + '/' + q.sets + ' · ' + th[0] + ' · ' + q.k + '/' + q.of, ask: th[1] };
+}
+function themeQueue(sel, n) {
+  const idx = sel.length ? sel.slice() : THEMES.map((_, i) => i);
+  const pick = shuffle(idx).slice(0, n), out = [];
+  pick.forEach((ti, si) => { const ss = shuffle(THEMES[ti][2].slice()); ss.forEach((s, k) => out.push({ ti, s, set: si + 1, sets: pick.length, k: k + 1, of: ss.length })); });
+  return out;
+}
+// Fin d'un Set : qui (joueur ou équipe) a le plus de points sur les 7 extraits
+function setWinner(pts, teamOf) {
+  const grp = {};
+  Object.entries(pts).forEach(([n, v]) => { const key = teamOf ? teamOf(n) : n; grp[key] = (grp[key] || 0) + v; });
+  const arr = Object.entries(grp).sort((a, b) => b[1] - a[1]);
+  if (!arr.length || arr[0][1] === 0) return { who: 'Personne', txt: 'Personne ne remporte ce Set', pts: 0 };
+  if (arr.length > 1 && arr[1][1] === arr[0][1]) return { who: 'Égalité', txt: 'Égalité sur ce Set', pts: arr[0][1] };
+  return { who: arr[0][0], txt: arr[0][0] + (teamOf ? ' remportent' : ' remporte') + ' le Set (' + arr[0][1] + ' pt' + (arr[0][1] > 1 ? 's' : '') + ')', pts: arr[0][1] };
+}
+
+async function drawAny() {
+  if (S.mode !== 'theme') return drawTrack();
+  while (G.queue && G.queue.length) { const q = G.queue.shift(); G.pend = q; const t = await resolveThemeSong(q); if (t) return t; G.total--; }
+  return null;
+}
+const nextTheme = () => { const q = G.pend || (G.queue && G.queue[0]); return q ? THEMES[q.ti][0] : ''; };
 
 /* ---------- Audio / TV ---------- */
 function unlockAudio() { A.src = SILENT; const p = A.play(); if (p && p.catch) p.catch(() => {}); }
@@ -497,6 +572,7 @@ function render() {
 }
 
 function renderSetup() {
+  const T = S.mode === 'theme';
   app.innerHTML = `
   <h1>🎵 Quiz musical</h1>
   <p class="sub">Écoute, devine, marque des points.</p>
@@ -510,22 +586,27 @@ function renderSetup() {
   <div class="chips">
     <button class="chip ${S.mode === 'frise' ? 'on' : ''}" data-a="set" data-k="mode" data-v="frise">Frise</button>
     <button class="chip ${S.mode === 'quiz' ? 'on' : ''}" data-a="set" data-k="mode" data-v="quiz">Quiz mix</button>
+    <button class="chip ${T ? 'on' : ''}" data-a="set" data-k="mode" data-v="theme">🎭 Thèmes cachés</button>
   </div>
   ${S.mode === 'frise'
     ? `<p class="sub" style="margin-top:8px;font-size:13px">Chaque joueur place les chansons dans sa frise chronologique.</p>`
+    : T ? `<p class="sub" style="margin-top:8px;font-size:13px">Un thème par Set : 7 extraits qui cachent chacun une réponse du thème (une ville, un animal, une couleur…). À chaque tour, un joueur écoute et choisit parmi 4 propositions (2 pts). Le joueur ou l'équipe qui a le plus de points sur un Set gagne la carte du thème.</p>
+       ${fold('themes', 'Thèmes', THEMES, `<div class="chips">${chips(THEMES, 'themes')}</div>`)}
+       <p class="sub" style="margin-top:8px;font-size:13px">Rien de coché = tous les thèmes, tirés au hasard.</p>
+       <h2>Nombre de Sets</h2><div class="chips">${numChips('sets', [1, 2, 3, 4], '')}</div>`
     : `<p class="sub" style="margin-top:8px;font-size:13px">À chaque tour, un jeu est tiré au hasard parmi ceux que tu coches.</p>
-       <div class="chips">${Object.entries(GAMES).map(([k, g]) => `<button class="chip ${S.games.includes(k) ? 'on' : ''}" data-a="tgame" data-v="${k}">${g.label} · ${g.pts} pt${plural(g.pts)}</button>`).join('')}</div>`}
+       <div class="chips">${Object.entries(GAMES).filter(([k]) => k !== 'theme').map(([k, g]) => `<button class="chip ${S.games.includes(k) ? 'on' : ''}" data-a="tgame" data-v="${k}">${g.label} · ${g.pts} pt${plural(g.pts)}</button>`).join('')}</div>`}
   <h2>Affichage</h2>
   <div class="chips"><button class="chip ${S.tv ? 'on' : ''}" data-a="tv">🖥 Affichage TV (gros écran, pour la recopie d'écran)</button></div>
-  ${fold('dec', 'Décennies', DECADES, `<div class="chips">${chips(DECADES, 'dec')}</div>`)}
+  ${T ? '' : `${fold('dec', 'Décennies', DECADES, `<div class="chips">${chips(DECADES, 'dec')}</div>`)}
   ${fold('style', 'Styles', STYLES, `<div class="chips">${chips(STYLES, 'style')}</div>`)}
   ${fold('lang', 'Langues', LANGS, `<div class="chips">${chips(LANGS, 'lang')}</div>`)}
   <p class="sub" style="margin-top:8px;font-size:13px">Plusieurs choix possibles dans chaque catégorie. Rien de coché = tout.</p>
   <h2>Ou ta propre source</h2>
   <input type="text" id="cu" style="width:100%" placeholder="Lien/ID de playlist Deezer, ou mots-clés" value="${esc(S.custom)}">
-  <p class="sub" style="margin-top:6px;font-size:13px">Remplace Styles et Langues. Les décennies cochées restent appliquées.</p>
+  <p class="sub" style="margin-top:6px;font-size:13px">Remplace Styles et Langues. Les décennies cochées restent appliquées.</p>`}
   <h2>Durée de l'extrait</h2><div class="chips">${numChips('dur', [10, 15, 20, 30], ' s')}</div>
-  <h2>Tours par joueur</h2><div class="chips">${numChips('rounds', [3, 5, 8, 10], '')}</div>
+  ${T ? '' : `<h2>Tours par joueur</h2><div class="chips">${numChips('rounds', [3, 5, 8, 10], '')}</div>`}
   <button class="big" data-a="start">▶ Lancer la partie</button>`;
 }
 
@@ -545,6 +626,7 @@ function scoreboard() {
 
 function gameTag() {
   if (G.game === 'frise') return 'Frise';
+  if (G.game === 'theme') return G.phase === 'turn' ? 'Thème caché · ' + nextTheme() : (G.cur && G.cur.label) || 'Thème caché';
   const g = GAMES[G.game];
   return `${g.label} · ${g.pts} pt${plural(g.pts)}`;
 }
@@ -577,7 +659,7 @@ function timelineHtml(p) {
 
 function answersHtml() {
   const g = G.game, c = G.cur;
-  if (g === 'artist' || g === 'title' || g === 'short' || LYR(g)) return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
+  if (CH(g)) return `<div class="choices">${(c.choices || []).map((v, i) => `<button class="opt" data-a="pick" data-v="${i}"><b class="ltr">${'ABCD'[i]}</b> ${esc(v)}</button>`).join('')}</div>`;
   if (g === 'decade') return `<div class="grid2">${DEC_ALL.map(d => `<button class="opt" data-a="pickdec" data-v="${d}">${decLabel(d)}</button>`).join('')}</div>`;
   return `<input type="text" class="yr" id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année" autocomplete="off">
           <button class="big" data-a="guess">Valider</button>`;
@@ -594,11 +676,11 @@ function renderPlay() {
       <div class="row" style="margin-top:10px">
         ${LYR(G.game) ? '' : '<button class="sm ghost" style="flex:1" data-a="replay">🔁 Réécouter</button>'}
         ${IS_IOS || LYR(G.game) ? '' : '<button class="sm ghost" style="flex:1" data-a="cast">🔊 Son TV</button>'}
-        <button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>
+        ${G.game === 'theme' ? '' : '<button class="sm ghost" style="flex:1" data-a="skip">⏭ Passer</button>'}
       </div>
     </div>
     <div>
-      <h2>${isFrise ? 'Où se place cette chanson dans ta frise ?' : esc(GAMES[G.game].q)}</h2>
+      <h2>${isFrise ? 'Où se place cette chanson dans ta frise ?' : esc(G.game === 'theme' && G.cur.ask ? G.cur.ask : GAMES[G.game].q)}</h2>
       ${isFrise ? timelineHtml(p) : answersHtml()}
     </div>
   </div>`;
@@ -620,11 +702,12 @@ function renderReveal() {
     <div class="a-info">
       <div class="res ${r.ok ? 'ok' : 'ko'}">${head}</div>
       ${given}
-      <div class="panel"><div class="year" id="yb">${c.year}</div>
+      <div class="panel">${G.game === 'theme' ? `<div class="year ans">${esc(c.ans)}</div>${c.hint ? `<p class="sub" style="text-align:center;margin:8px 0 0">💡 ${esc(c.hint)}</p>` : ''}` : `<div class="year" id="yb">${c.year}</div>`}
       <p style="text-align:center;margin:10px 0 0"><b>${esc(c.title)}</b><br><span style="color:var(--mut)">${esc(c.artist)}</span></p></div>
       <div class="tgs">${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
       <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>` : ''}
-      <button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse</button></div>
+      ${G.game === 'theme' ? '' : `<button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse</button>`}</div>
+      ${G.game === 'theme' && G.setWin ? `<div class="panel" style="text-align:center;font-weight:700;margin-top:10px">🃏 ${esc(G.setWin)}</div>` : ''}
     </div>
     <div class="a-act"><div class="row"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div></div>
   </div>`;
@@ -664,12 +747,13 @@ function renderEnd() {
       <h1>🏆 Fin de partie</h1>
       <p class="sub">${G.order ? (teamScore(0) === teamScore(1) ? 'Égalité parfaite entre les équipes !' : 'Victoire des ' + TEAMS[teamScore(0) > teamScore(1) ? 0 : 1][0] + ' ' + TEAMS[teamScore(0) > teamScore(1) ? 0 : 1][1] + ' !') : 'Bravo ' + esc(r[0].name) + ' !'}</p>
       ${teamPanel()}
+      ${(G.sets || []).length ? `<h2>Cartes de thèmes</h2><div class="panel">${G.sets.map(x => `<div class="score"><span>🃏 ${esc(x.th)}</span><b>${esc(x.who)}</b></div>`).join('')}</div>` : ''}
       <div class="panel">${r.map((p, i) => `<div class="score"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${tb(p)}${esc(p.name)}</span><b>${p.score} pt${plural(p.score)}</b></div>`).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="big" data-a="start">🔁 Rejouer</button><button class="big ghost" data-a="quit">Menu</button></div>
     </div>
     <div>
       <h2>Les morceaux joués</h2>
-      <div class="loglist ${G.log.length > 36 ? 'c4' : G.log.length > 24 ? 'c3' : G.log.length > 12 ? 'c2' : ''}">${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.year}</b><span class="lt" style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.doubt ? '⚠️' : (l.ok ? '✅' : '❌')} +${l.pts}</span></div>`).join('')}</div>
+      <div class="loglist ${G.log.length > 36 ? 'c4' : G.log.length > 24 ? 'c3' : G.log.length > 12 ? 'c2' : ''}">${G.log.map(l => `<div class="card" style="margin-bottom:6px;align-items:center"><b>${l.ans ? esc(l.ans) : l.year}</b><span class="lt" style="flex:1">${esc(l.title)} — ${esc(l.artist)}<br><small>${esc(l.name)} · ${esc(l.game)}${l.given ? ' · ' + esc(l.given) : ''}</small></span><span style="white-space:nowrap">${l.doubt ? '⚠️' : (l.ok ? '✅' : '❌')} +${l.pts}</span></div>`).join('')}</div>
     </div>
   </div>
 `;
@@ -680,11 +764,13 @@ async function start() {
   if (!players.length) return toast('Ajoute au moins un joueur');
   if (S.mode === 'quiz' && !S.games.length) return toast('Coche au moins un jeu');
   used = new Set();
-  logEvt({ event: 'partie lancée', name: players.join(', '), players: players.length });
+  logEvt({ event: S.mode === 'theme' ? 'partie thèmes lancée' : 'partie lancée', name: players.join(', '), players: players.length });
   G = { phase: 'loading', msg: 'Recherche des titres…' }; render();
   try {
-    pool = await buildPool();
-    if (pool.length < 20) throw new Error('Trop peu de titres trouvés : change de catégorie');
+    if (S.mode !== 'theme') {
+      pool = await buildPool();
+      if (pool.length < 20) throw new Error('Trop peu de titres trouvés : change de catégorie');
+    }
     const pl = players.map((n, i) => ({ name: n, score: 0, timeline: [], team: teamOf(n, i) }));
     let order = null;
     if (S.teams) {
@@ -693,7 +779,8 @@ async function start() {
       order = [];
       for (let k = 0; k < Math.max(A_.length, B_.length); k++) order.push(A_[k % A_.length], B_[k % B_.length]);
     }
-    G = { phase: 'loading', msg: 'Préparation…', players: pl, order, teamTl: [[], []], turn: 0, total: S.rounds * (order ? order.length : pl.length), next: null, log: [], game: pickGame(null) };
+    const queue = S.mode === 'theme' ? themeQueue(S.themes, S.sets) : [];
+    G = { phase: 'loading', msg: 'Préparation…', players: pl, order, teamTl: [[], []], turn: 0, total: queue.length || S.rounds * (order ? order.length : pl.length), next: null, log: [], game: pickGame(null), queue, sets: [], setPts: {}, setWin: null };
     render();
     if (S.mode === 'frise') {
       G.msg = 'Distribution des cartes de départ…'; render();
@@ -709,10 +796,12 @@ async function go() {
   G.phase = 'loading'; G.msg = 'Choix de la chanson…'; render();
   try {
     let t = G.next ? await G.next : null; G.next = null;
-    if (!t) t = await drawTrack();
+    if (!t) t = await drawAny();
+    if (!t) throw new Error('Plus de chansons');
     await setupTrack(t);
+    if (G.game === 'theme' && t.k === 1) G.setPts = {};
     G.cur = t; G.phase = 'play'; render(); play();
-    G.next = drawTrack().catch(() => null);
+    G.next = drawAny().catch(() => null);
   } catch (e) { G.phase = 'turn'; render(); toast(e.message); }
 }
 
@@ -722,8 +811,17 @@ async function setupTrack(t) {
 }
 
 function finishQuiz(ok, given, diff) {
-  G.doubt = false; G.shown = false;
+  G.doubt = false; G.shown = false; G.setWin = null;
   G.res = { ok, given, diff: diff == null ? null : diff, pts: ok ? GAMES[G.game].pts : 0 };
+  if (G.game === 'theme') {
+    const p = cp(), c = G.cur;
+    G.setPts[p.name] = (G.setPts[p.name] || 0) + G.res.pts;
+    const nx = G.pend;
+    if (c.k === c.of || !nx || nx === c.q || nx.set !== c.set) {
+      const w = setWinner(G.setPts, G.order ? (n => { const q = G.players.find(x => x.name === n); return TEAMS[q.team][0] + ' ' + TEAMS[q.team][1]; }) : null);
+      G.setWin = c.thLabel + ' : ' + w.txt; G.sets.push({ th: c.thLabel, who: w.who });
+    }
+  }
   stopAudio(); G.phase = 'reveal'; render();
 }
 
@@ -763,7 +861,7 @@ const actions = {
   },
   pick: d => {
     const v = G.cur.choices[+d.v];
-    const right = G.game === 'artist' ? G.cur.artist : G.game === 'karaoke' ? G.cur.ans : clean(G.cur.title); // titre pour « Titre » et « Extrait court »
+    const right = G.game === 'artist' ? G.cur.artist : (G.game === 'karaoke' || G.game === 'theme') ? G.cur.ans : clean(G.cur.title); // titre pour « Titre » et « Extrait court »
     finishQuiz(norm(v) === norm(right), v);
   },
   pickdec: d => finishQuiz(+d.v === decadeOf(G.cur.year), decLabel(+d.v)),
@@ -788,7 +886,7 @@ const actions = {
     let pts = G.game === 'frise' ? (G.res.ok ? 1 : 0) + (G.bt ? 1 : 0) + (G.ba ? 1 : 0) : G.res.pts;
     if (G.doubt) { pts = 0; if (G.game === 'frise' && G.res.ok) tlOf(p).splice(G.res.i, 1); }
     p.score += pts;
-    G.log.push({ doubt: G.doubt, name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
+    G.log.push({ doubt: G.doubt, name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, ans: G.game === 'theme' ? G.cur.ans : '', title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts, given: G.game === 'frise' ? '' : G.res.given });
     G.turn++; stopAudio();
     if (G.turn >= G.total) G.phase = 'end';
     else { G.phase = 'turn'; G.game = pickGame(G.game); }
@@ -831,7 +929,7 @@ async function logEvt(o) {
   } catch (e) {}
 }
 
-const BUILD = '355E04CFA483';
+const BUILD = '776E5C803C0E';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
