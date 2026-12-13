@@ -155,7 +155,7 @@ body.tv .lyr{font-size:calc(var(--u)*5.2)}
 <button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
 <div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Simple</b> : un seul téléphone, on joue chacun son tour. Aucune connexion entre téléphones.</p>
 <h3>Mettre en route</h3><ul><li>Ajoute les prénoms des joueurs, choisis le mode, la durée d'écoute et le nombre de chansons, puis lance.</li><li>Pour la TV : recopie l'écran de l'iPhone (« Partage d'écran ») et coche <b>Affichage TV</b>.</li></ul>
-<h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule les points du tour si la date affichée est contestable.</li></ul>
+<h3>Mode Frise</h3><ul><li>Chaque joueur a sa propre frise chronologique et y place la chanson entendue.</li><li><b>+1</b> si la chanson est bien placée, <b>+1</b> si le titre est trouvé, <b>+1</b> si l'artiste est trouvé (à cocher par l'animateur après la révélation).</li><li><b>Date douteuse</b> annule le tour, qui est rejoué avec un autre titre (le joueur ne perd rien). Tu peux saisir la bonne année : elle est enregistrée dans ta feuille Google et utilisée à chaque fois que le titre revient.</li></ul>
 <h3>Mode Quiz mix : le hasard</h3><ul><li>Tu coches les jeux que tu veux. À <b>chaque tour</b>, l'appli en tire <b>un au hasard</b> parmi ceux cochés, pour le joueur dont c'est le tour.</li><li>Elle évite de tirer <b>deux fois de suite le même</b> jeu (si plusieurs sont cochés).</li><li>Un seul jeu coché = toujours le même jeu, sans hasard.</li><li>Les choix proposés (artiste, titre) sont des propositions tirées au hasard dans les titres de la sélection.</li></ul>
 <h3>Paroles (Paroles → titre, Karaoké muet)</h3><ul><li>Deux jeux du Quiz mix, <b>2 pts</b> chacun, sans musique : l'appli affiche 2 lignes de paroles. <b>Paroles → titre</b> : retrouve la chanson. <b>Karaoké muet</b> : retrouve la ligne qui suit.</li><li>Les paroles viennent d'un service gratuit (LRCLIB). Si une chanson n'en a pas, le jeu se transforme automatiquement en jeu « Titre » pour ce tour.</li></ul><h3>Extrait court</h3><ul><li>Un jeu du Quiz mix : l'extrait ne dure que <b>4 secondes</b>, pris à un endroit au hasard du morceau. Il faut retrouver le titre (2 pts).</li></ul><h3>En équipes</h3><ul><li>Coche « Jouer en équipes » : les joueurs sont répartis entre Bleus 🔵 et Rouges 🔴 (touche la pastille d'un joueur pour le changer d'équipe).</li><li>Les équipes jouent à tour de rôle et additionnent leurs points. En mode Frise, la frise est commune à l'équipe.</li></ul><h3>Thèmes cachés (mode de jeu à part)</h3><ul><li>Choisis « 🎭 Thèmes cachés » comme mode de jeu. Chaque <b>Set</b> a un thème (villes, animaux, couleurs, métiers, prénoms, BO de films…) et <b>7 extraits</b> : chacun cache une réponse de ce thème.</li><li>À chaque tour, le joueur écoute et choisit parmi <b>4 propositions</b> du même thème (2 pts). À la révélation, l'indice explique le lien avec la chanson.</li><li>À la fin d'un Set, le joueur ou l'équipe qui a le plus de points gagne la carte du thème. Tu peux choisir les thèmes et le nombre de Sets (1 à 4).</li></ul><h3>Points des jeux du Quiz mix</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr><tr><td>Extrait court (titre)</td><td>2 pts</td></tr><tr><td>Thème caché</td><td>2 pts</td></tr></table><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Confidentialité</h3><p>Pour suivre l'usage du jeu, l'appli enregistre les prénoms saisis, la date et l'heure, et la ville approximative (déduite de la connexion Internet). Aucune autre donnée n'est envoyée.</p><h3>Boutons utiles</h3><ul><li><b>Réécouter</b> relance l'extrait, <b>Autre titre</b> en choisit un nouveau.</li><li>L'extrait dure 30 secondes au maximum (limite de Deezer).</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
@@ -344,6 +344,7 @@ const COMPIL = /hits|now that|compilation|best of|ann[ée]es|collection|tubes|gr
 
 // Tire un titre, récupère l'année + un lien d'écoute frais (les liens expirent)
 async function drawTrack() {
+  await fixesReady;
   const isrcOk = S.lang.length ? S.lang.flatMap(i => LANGS[i][2]) : null;
   while (pool.length) {
     const t = pool.pop();
@@ -351,7 +352,8 @@ async function drawTrack() {
       const d = await dz('/track/' + t.id);
       if (!d.preview || !d.release_date) continue;
       if (isrcOk && !isrcOk.includes((d.isrc || '').slice(0, 2).toUpperCase())) continue;
-      let year = await origYear(d);
+      const fxKey = (d.title_short || d.title).toLowerCase() + '|' + d.artist.name.toLowerCase();
+      let year = FIXES[fxKey] || await origYear(d);
       if (!year) {
         if (COMPIL.test((d.album && d.album.title) || '')) continue; // année de compilation : on écarte
         try { const al = await dz('/album/' + d.album.id); if (al.record_type === 'compile') continue; } catch (e) {}
@@ -510,6 +512,33 @@ async function drawAny() {
 const nextTheme = () => { const q = G.pend || (G.queue && G.queue[0]); return q ? THEMES[q.ti][0] : ''; };
 
 /* ---------- Audio / TV ---------- */
+let audTok = 0;
+// Charge puis lance un extrait de façon fiable : recharge toujours la source (iOS garde parfois l'ancien état « terminé »)
+// et redemande une adresse neuve à Deezer si l'ancienne est périmée ou ne répond pas.
+function startAudio(t, off, after, onFail) {
+  const tok = ++audTok; let retried = false;
+  const attach = url => {
+    let wd = 0;
+    const cleanup = () => { clearTimeout(wd); A.removeEventListener('loadedmetadata', onMeta); A.removeEventListener('error', onErr); };
+    const onMeta = () => {
+      cleanup(); if (tok !== audTok) return;
+      try { A.currentTime = off; } catch (e) {}
+      const p = A.play(); if (p && p.catch) p.catch(() => toast('Appuie sur « Réécouter » pour lancer le son'));
+      if (after) after();
+    };
+    const onErr = async () => {
+      cleanup(); if (tok !== audTok) return;
+      if (retried || !t.id) { toast('Son indisponible : touche « Réécouter »'); if (onFail) onFail(); return; }
+      retried = true;
+      try { const d = await dz('/track/' + t.id); if (d && d.preview) { t.preview = d.preview; if (tok === audTok) return attach(d.preview); } } catch (e) {}
+      if (tok === audTok) { toast('Son indisponible : touche « Réécouter »'); if (onFail) onFail(); }
+    };
+    A.addEventListener('loadedmetadata', onMeta); A.addEventListener('error', onErr);
+    wd = setTimeout(() => { if (A.readyState < 1) onErr(); }, 6000);
+    A.src = url; A.load();
+  };
+  attach(t.preview);
+}
 function unlockAudio() { A.src = SILENT; const p = A.play(); if (p && p.catch) p.catch(() => {}); }
 function stopAudio() { clearInterval(tm); A.pause(); }
 const seg = () => G.game === 'short' ? { off: (G.cur && G.cur.off) || 0, len: SHORT } : { off: 0, len: S.dur };
@@ -519,20 +548,13 @@ function tick() {
   const cd = $('#cd'), bar = $('#bar');
   if (cd) cd.textContent = Math.ceil(r) + ' s';
   if (bar) bar.style.width = (100 * (1 - r / len)) + '%';
-  if (el >= len || A.ended) { A.pause(); clearInterval(tm); if (cd) cd.textContent = 'Terminé'; }
+  if (el >= len || (A.ended && A.currentTime > off + 1)) { A.pause(); clearInterval(tm); if (cd) cd.textContent = 'Terminé'; }
 }
 function play() {
   clearInterval(tm);
   if (LYR(G.game)) return; // jeux de paroles : pas de musique
-  if (!A.src.endsWith(G.cur.preview)) A.src = G.cur.preview;
   const { off } = seg();
-  const go = () => {
-    try { A.currentTime = off; } catch (e) {}
-    const p = A.play();
-    if (p && p.catch) p.catch(() => toast('Appuie sur « Réécouter » pour lancer le son'));
-    tm = setInterval(tick, 200);
-  };
-  if (A.readyState >= 1) go(); else A.addEventListener('loadedmetadata', go, { once: true });
+  startAudio(G.cur, off, () => { tm = setInterval(tick, 200); });
 }
 function castTV() {
   if (!A.src) A.src = SILENT;
@@ -706,10 +728,11 @@ function renderReveal() {
       <p style="text-align:center;margin:10px 0 0"><b>${esc(c.title)}</b><br><span style="color:var(--mut)">${esc(c.artist)}</span></p></div>
       <div class="tgs">${isFrise ? `<button class="tg ${G.bt ? 'on' : ''}" data-a="bt">${G.bt ? '✅' : '⬜'} Titre trouvé (+1)</button>
       <button class="tg ${G.ba ? 'on' : ''}" data-a="ba">${G.ba ? '✅' : '⬜'} Artiste trouvé (+1)</button>` : ''}
-      ${G.game === 'theme' ? '' : `<button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️' : '⬜'} Date douteuse</button>`}</div>
+      ${G.game === 'theme' ? '' : `<button class="tg ${G.doubt ? 'on' : ''}" data-a="doubt">${G.doubt ? '⚠️ Date douteuse : tour à rejouer' : '⬜ Date douteuse (rejouer un autre titre)'}</button>`}</div>
+      ${G.doubt && G.game !== 'theme' ? fixBox(G.fy) : ''}
       ${G.game === 'theme' && G.setWin ? `<div class="panel" style="text-align:center;font-weight:700;margin-top:10px">🃏 ${esc(G.setWin)}</div>` : ''}
     </div>
-    <div class="a-act"><div class="row"><button class="ghost" data-a="replay">🔁</button><button class="big" style="margin:0" data-a="next">Suivant ➜</button></div></div>
+    <div class="a-act"><div class="row"><button class="ghost" data-a="replay">🔁</button>${G.doubt ? `<button class="big" style="margin:0" data-a="redo">🔁 Rejouer un autre titre</button>` : `<button class="big" style="margin:0" data-a="next">Suivant ➜</button>`}</div></div>
   </div>`;
   if (!G.shown) {
     G.shown = true;
@@ -811,7 +834,7 @@ async function setupTrack(t) {
 }
 
 function finishQuiz(ok, given, diff) {
-  G.doubt = false; G.shown = false; G.setWin = null;
+  G.doubt = false; G.fy = ''; G.shown = false; G.setWin = null;
   G.res = { ok, given, diff: diff == null ? null : diff, pts: ok ? GAMES[G.game].pts : 0 };
   if (G.game === 'theme') {
     const p = cp(), c = G.cur;
@@ -855,7 +878,7 @@ const actions = {
     const p = cp(), i = +d.i, tl = tlOf(p), y = G.cur.year;
     const prev = tl[i - 1], nx = tl[i];
     const ok = (!prev || prev.year <= y) && (!nx || y <= nx.year);
-    G.res = { ok, pts: ok ? 1 : 0, i }; G.bt = false; G.ba = false; G.doubt = false; G.shown = false;
+    G.res = { ok, pts: ok ? 1 : 0, i }; G.bt = false; G.ba = false; G.doubt = false; G.fy = ''; G.shown = false;
     if (ok) tl.splice(i, 0, { year: y, title: G.cur.title, artist: G.cur.artist });
     stopAudio(); G.phase = 'reveal'; render();
   },
@@ -879,6 +902,20 @@ const actions = {
     document.body.classList.toggle('tv', S.tv); render();
   },
   doubt: () => { G.doubt = !G.doubt; render(); },
+  redo: () => {
+    if (!G.doubt) return;
+    const p = cp();
+    if (G.game === 'frise' && G.res.ok) tlOf(p).splice(G.res.i, 1);
+    G.log.push({ doubt: true, name: p.name, game: G.game === 'frise' ? 'Frise' : GAMES[G.game].label, year: G.cur.year, ans: '', title: G.cur.title, artist: G.cur.artist, ok: G.res.ok, pts: 0, given: G.game === 'frise' ? '' : G.res.given });
+    G.doubt = false; G.fy = ''; G.bt = false; G.ba = false; G.shown = false; G.res = null;
+    stopAudio(); G.phase = 'turn'; render();
+  },
+  savefix: () => {
+    const v = parseInt(($('#fy') || {}).value, 10);
+    if (!v || v < 1900 || v > 2100) return toast('Entre une année (ex. 1985)');
+    saveFix(G.cur, v); G.cur.year = v; G.fy = '';
+    toast('Année ' + v + ' enregistrée'); render();
+  },
   bt: () => { G.bt = !G.bt; render(); },
   ba: () => { G.ba = !G.ba; render(); },
   next: () => {
@@ -899,11 +936,12 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (b && actions[b.dataset.a]) actions[b.dataset.a](b.dataset);
 });
-app.addEventListener('input', e => { if (e.target.id === 'cu') S.custom = e.target.value; });
+app.addEventListener('input', e => { if (e.target.id === 'cu') S.custom = e.target.value; if (e.target.id === 'fy' && G) G.fy = e.target.value; });
 app.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'pn') actions.addp();
   if (e.target.id === 'yr') actions.guess();
+  if (e.target.id === 'fy') actions.savefix();
 });
 
 /* ---------- Mise à jour automatique ----------
@@ -929,7 +967,29 @@ async function logEvt(o) {
   } catch (e) {}
 }
 
-const BUILD = '776E5C803C0E';
+/* ---------- Corrections d'année (feuille Google, onglet « Corrections ») ---------- */
+let FIXES = {};
+try { FIXES = JSON.parse(localStorage.getItem('hm_fixes') || '{}') || {}; } catch (e) {}
+async function loadFixes() {
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch(LOG_URL + '?fixes=1', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(to);
+    const j = await r.json();
+    if (j && typeof j === 'object' && !Array.isArray(j)) { FIXES = { ...FIXES, ...j }; try { localStorage.setItem('hm_fixes', JSON.stringify(FIXES)); } catch (e) {} }
+  } catch (e) {}
+}
+const fixesReady = loadFixes();
+function saveFix(t, year) {
+  const key = (t.title + '|' + t.artist).toLowerCase();
+  FIXES[key] = year;
+  try { localStorage.setItem('hm_fixes', JSON.stringify(FIXES)); } catch (e) {}
+  logEvt({ event: 'correction année', fixkey: key, title: t.title, artist: t.artist, year, dzyear: t.year });
+}
+function fixBox(v) {
+  return `<div class="row" style="margin-top:8px"><input type="text" id="fy" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année correcte (facultatif)" autocomplete="off" value="${v || ''}"><button class="ghost" data-a="savefix">💾 Enregistrer</button></div>`;
+}
+
+const BUILD = 'ED0D7EB96AB6';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
